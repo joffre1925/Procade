@@ -15,7 +15,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 
 <script>
 const FIREBASE_CONFIG = {
@@ -45,9 +45,9 @@ const ADMIN_EMAIL = "joffreadumf@gmail.com";
 <style>
 :root{--radius:8px;--radius-lg:16px;}
 /* ── TEMA NOCHE ── */
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f0e0b;--surface:#1a1815;--surface2:#242220;--surface3:#2e2c29;--border:#3a3835;--accent:#d4a84b;--accent2:#b87333;--accent-light:#f0c97a;--on-accent:#0f0e0b;--text:#f0ece4;--text-muted:#a8a39d;--text-dim:#7d7973;--green:#6ab187;--red:#d9675d;--blue:#6f9fd4;--yellow:#e0c060;--pink:#e07a72;--purple:#b888d4;--overlay:rgba(0,0,0,.75);--shadow:rgba(0,0,0,.5);}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f0e0b;--surface:#1a1815;--surface2:#242220;--surface3:#2e2c29;--border:#46433f;--accent:#d4a84b;--accent2:#b87333;--accent-light:#f0c97a;--on-accent:#0f0e0b;--text:#f7f4ee;--text-muted:#c9c4bd;--text-dim:#a6a19a;--green:#6ab187;--red:#d9675d;--blue:#6f9fd4;--yellow:#e0c060;--pink:#e07a72;--purple:#b888d4;--overlay:rgba(0,0,0,.75);--shadow:rgba(0,0,0,.5);}
 /* ── TEMA DÍA ── */
-:root,:root[data-theme="light"]{color-scheme:light;--bg:#f5f2ec;--surface:#ffffff;--surface2:#f1ece4;--surface3:#e5ddd2;--border:#d3cabd;--accent:#8a5c0c;--accent2:#a65d1f;--accent-light:#a8721a;--on-accent:#ffffff;--text:#1f1b16;--text-muted:#4f4840;--text-dim:#6e655b;--green:#256b40;--red:#b0342a;--blue:#28599a;--yellow:#7d5f00;--pink:#b0342a;--purple:#6f4396;--overlay:rgba(40,30,20,.45);--shadow:rgba(60,45,25,.15);}
+:root,:root[data-theme="light"]{color-scheme:light;--bg:#f5f2ec;--surface:#ffffff;--surface2:#f1ece4;--surface3:#e5ddd2;--border:#d3cabd;--accent:#8a5c0c;--accent2:#a65d1f;--accent-light:#a8721a;--on-accent:#ffffff;--text:#15120e;--text-muted:#38322b;--text-dim:#4d463e;--green:#256b40;--red:#b0342a;--blue:#28599a;--yellow:#7d5f00;--pink:#b0342a;--purple:#6f4396;--overlay:rgba(40,30,20,.45);--shadow:rgba(60,45,25,.15);}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;}
@@ -313,6 +313,22 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
 .theme-choice{display:flex;gap:8px;margin-top:6px;}
 .theme-choice .btn.active{border-color:var(--accent);color:var(--accent);}
 ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+/* ── TIPOGRAFÍA MÁS MARCADA (mismo tamaño, más peso y contraste) ── */
+body{font-weight:500;text-rendering:optimizeLegibility;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;}
+input,select,textarea,button{font-weight:500;}
+/* Etiquetas, encabezados de tabla y textos en DM Mono: peso 500 (el máximo de la fuente) */
+.loading-sub,.email-badge,.status-pill,.card-form label,.card-foot,.login-time,nav button,.rt-badge,.save-ind,.pill-name,.dd-email,.role-badge,.est-badge,.sb-label,.sb-item .badge,.sc-label,.panel-title,th,td.mono,td.accent,.rf-field label,.rf-field input,.rf-field select,.cb-lbl,.rc-stat .lbl,.rc-stat .val,.price-lbl,.tag,.ur-email,.ff label,.ing-code,.ing-cost-tag,.back-btn,.stab,.sf label,.stitle,.inv-badge{font-weight:500;}
+th,.panel-title,.sc-label,.cb-lbl,.stitle,.sb-label{color:var(--text-muted);}
+nav button.active,.stab.active,.sb-item.active{font-weight:600;}
+.btn,.add-btn{font-weight:600;}
+.add-btn,.dd-item{font-family:'DM Sans',sans-serif;}
+th{font-weight:700;}
+.logo #hdr-brand{font-weight:700;color:var(--text);}
+.logo #hdr-sub{font-weight:500;color:var(--text-muted);}
+.ur-name,.sb-item.active{font-weight:600;}
+/* Títulos y cifras en Playfair: negrita */
+.card-title,.login-name,.dd-name,.sc-val,.cb-val,.rc-name,.modal-title{font-weight:700;}
 </style>
 </head>
 <body>

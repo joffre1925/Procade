@@ -439,33 +439,43 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
         <div><div class="pt">Dashboard</div><div class="ps">Resumen general en tiempo real</div></div>
       </div>
       <div class="stats-row">
-        <div class="stat-card"><div class="sc-label">Recetas</div><div class="sc-val accent" id="st-recetas">0</div><div class="sc-sub">fórmulas activas</div></div>
-        <div class="stat-card"><div class="sc-label">Insumos</div><div class="sc-val" id="st-insumos">0</div><div class="sc-sub">materias primas</div></div>
-        <div class="stat-card"><div class="sc-label">Producción (mes)</div><div class="sc-val green" id="st-prod">0</div><div class="sc-sub">órdenes este mes</div></div>
-        <div class="stat-card"><div class="sc-label">Ventas (mes)</div><div class="sc-val accent" id="st-ventas">—</div><div class="sc-sub">ingresos este mes</div></div>
+        <div class="stat-card"><div class="sc-label">Ventas (mes)</div><div class="sc-val accent" id="st-ventas">—</div><div class="sc-sub" id="st-ventas-sub">ingresos sin ventas canceladas</div></div>
+        <div class="stat-card"><div class="sc-label">Ganancia (mes)</div><div class="sc-val green" id="st-ganancia">—</div><div class="sc-sub" id="st-ganancia-sub">ingresos − costo real vendido</div></div>
+        <div class="stat-card"><div class="sc-label">Compras (mes)</div><div class="sc-val" id="st-compras">—</div><div class="sc-sub" id="st-compras-sub">gasto en insumos</div></div>
+        <div class="stat-card"><div class="sc-label">Producción (mes)</div><div class="sc-val green" id="st-prod">0</div><div class="sc-sub" id="st-prod-sub">lotes confirmados</div></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
         <div class="panel">
-          <div class="panel-hdr"><div class="panel-title">Recetas · Costos</div></div>
+          <div class="panel-hdr"><div class="panel-title">Costos y Márgenes por Presentación</div></div>
           <div style="padding:0"><table>
-            <thead><tr><th>Receta</th><th>Costo Unit.</th><th>Precio</th><th>Margen</th></tr></thead>
+            <thead><tr><th>Producto</th><th>Costo Est.</th><th>Costo Real</th><th>Precio</th><th>Margen Real</th></tr></thead>
             <tbody id="dash-recetas"></tbody>
           </table></div>
+          <div style="padding:8px 12px;font-size:10px;color:var(--text-dim)">Costo Est. = próximo lote (FIFO, unidades preestablecidas). Costo Real = último lote confirmado con unidades reales. El margen usa el costo real si existe.</div>
         </div>
         <div class="panel">
-          <div class="panel-hdr"><div class="panel-title">Últimas Órdenes de Producción</div></div>
+          <div class="panel-hdr"><div class="panel-title">Insumos con Stock Bajo</div><div class="panel-title" style="color:var(--text-dim)" id="st-bajo">0</div></div>
           <div style="padding:0"><table>
-            <thead><tr><th>Receta</th><th>Lotes</th><th>Fecha</th><th>Estado</th></tr></thead>
-            <tbody id="dash-prod"></tbody>
+            <thead><tr><th>Insumo</th><th>Stock</th><th>Mínimo</th></tr></thead>
+            <tbody id="dash-bajo"></tbody>
           </table></div>
         </div>
       </div>
-      <div class="panel">
-        <div class="panel-hdr"><div class="panel-title">Últimas Ventas</div></div>
-        <div style="padding:0"><table>
-          <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Cliente</th><th>Estado</th></tr></thead>
-          <tbody id="dash-ventas"></tbody>
-        </table></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="panel">
+          <div class="panel-hdr"><div class="panel-title">Últimas Órdenes de Producción</div></div>
+          <div style="padding:0"><table>
+            <thead><tr><th>Receta</th><th>Lotes</th><th>Unid. Reales</th><th>Fecha</th><th>Estado</th></tr></thead>
+            <tbody id="dash-prod"></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-hdr"><div class="panel-title">Últimas Ventas</div></div>
+          <div style="padding:0"><table>
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Ganancia</th><th>Estado</th></tr></thead>
+            <tbody id="dash-ventas"></tbody>
+          </table></div>
+        </div>
       </div>
     </div>
 
@@ -508,10 +518,10 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
         <span id="det-pres-tipo-tag" style="font-size:10px;padding:2px 8px;border-radius:4px;white-space:nowrap"></span>
       </div>
       <div class="cost-box" style="grid-template-columns:repeat(4,1fr);">
-        <div><div class="cb-lbl">Costo MP / Unidad</div><div class="cb-val accent" id="cb-unit">—</div></div>
-        <div><div class="cb-lbl">Inversión Total Lote</div><div class="cb-val" id="cb-total">—</div></div>
-        <div><div class="cb-lbl">Margen Estimado</div><div class="cb-val green" id="cb-margin">—</div></div>
-        <div><div class="cb-lbl">Rendimiento / Lote</div><div class="cb-val" id="cb-yield">—</div></div>
+        <div><div class="cb-lbl">Costo / Unidad (est.)</div><div class="cb-val accent" id="cb-unit">—</div><div class="sc-sub" id="cb-unit-sub"></div></div>
+        <div><div class="cb-lbl">Inversión Total Lote</div><div class="cb-val" id="cb-total">—</div><div class="sc-sub" id="cb-total-sub"></div></div>
+        <div><div class="cb-lbl">Margen</div><div class="cb-val green" id="cb-margin">—</div><div class="sc-sub" id="cb-margin-sub"></div></div>
+        <div><div class="cb-lbl">Unidades Listas / Lote</div><div class="cb-val" id="cb-yield">—</div><div class="sc-sub" id="cb-yield-sub"></div></div>
       </div>
       <div class="panel">
         <div class="panel-hdr">
@@ -559,7 +569,7 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
         <div class="stat-card"><div class="sc-label">Confirmadas</div><div class="sc-val green" id="prod-st-completadas">0</div><div class="sc-sub">finalizadas</div></div>
       </div>
       <div class="panel"><div style="padding:0"><table>
-        <thead><tr><th>Fecha</th><th>Receta</th><th>Presentación</th><th>Tipo</th><th>Lotes Plan.</th><th>Lotes Real</th><th>Costo/Un</th><th>Operario</th><th>Estado</th><th></th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Receta</th><th>Presentación</th><th>Tipo</th><th>Lotes</th><th>Esperado</th><th>Real</th><th>Costo/Un Real</th><th>Operario</th><th>Estado</th><th></th></tr></thead>
         <tbody id="prod-table"></tbody>
       </table></div></div>
     </div>
@@ -592,11 +602,11 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
       </div>
       <div class="stats-row" style="grid-template-columns:repeat(3,1fr);">
         <div class="stat-card"><div class="sc-label">Ventas Totales</div><div class="sc-val accent" id="ven-st-total">0</div><div class="sc-sub">registradas</div></div>
-        <div class="stat-card"><div class="sc-label">Ingresos</div><div class="sc-val green" id="ven-st-ingresos">—</div><div class="sc-sub">total facturado</div></div>
+        <div class="stat-card"><div class="sc-label">Ingresos</div><div class="sc-val green" id="ven-st-ingresos">—</div><div class="sc-sub">total sin canceladas</div></div>
         <div class="stat-card"><div class="sc-label">Este Mes</div><div class="sc-val" id="ven-st-mes">0</div><div class="sc-sub">ventas del mes</div></div>
       </div>
       <div class="panel"><div style="padding:0"><table>
-        <thead><tr><th>Fecha</th><th>Producto</th><th>Cantidad</th><th>Precio Unit.</th><th>Total</th><th>Cliente</th><th>Estado</th><th></th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Producto</th><th>Unidades</th><th>Precio Unit.</th><th>Total</th><th>Costo Real</th><th>Ganancia</th><th>Cliente</th><th>Estado</th><th></th></tr></thead>
         <tbody id="ventas-table"></tbody>
       </table></div></div>
     </div>
@@ -612,13 +622,13 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
       </div>
       <div class="stab-content active" id="stab-inv-insumos">
         <div class="panel"><div style="padding:0"><table>
-          <thead><tr><th>Insumo</th><th>Categoría</th><th>Stock (g/un)</th><th>Última Compra</th><th>Último Precio</th><th>Costo/g</th><th>Compras</th></tr></thead>
+          <thead><tr><th>Insumo</th><th>Categoría</th><th>Stock (g/un)</th><th>Última Entrada</th><th>Último Monto</th><th>Costo FIFO/g</th><th>Entradas</th></tr></thead>
           <tbody id="inv-ins-table"></tbody>
         </table></div></div>
       </div>
       <div class="stab-content" id="stab-inv-productos">
         <div class="panel"><div style="padding:0"><table>
-          <thead><tr><th>Producto</th><th>Stock (lotes)</th><th>Última Producción</th><th>Órdenes</th></tr></thead>
+          <thead><tr><th>Producto</th><th>Stock (unidades)</th><th>Última Producción</th><th>Órdenes</th></tr></thead>
           <tbody id="inv-prod-table"></tbody>
         </table></div></div>
       </div>
@@ -744,6 +754,7 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
     <div class="ff"><label>UM (g o unidades)</label><input id="ei-um" type="number" oninput="calcEditCPG()"></div>
     <div class="ff"><label>Descripción UM</label><input id="ei-desc"></div>
     <div class="ff"><label>País</label><input id="ei-pais"></div>
+    <div class="ff full"><label>Stock mínimo (g o unidades) <span style="color:var(--text-dim);font-size:10px">— vacío = lo que usa 1 lote de la receta que más lo usa</span></label><input id="ei-stockmin" type="number" step="1" min="0"></div>
     <div class="ff full"><label>Costo/g (calculado)</label><input id="ei-cpg" readonly style="color:var(--accent);font-family:'DM Mono',monospace;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 11px;width:100%;outline:none;"></div>
   </div>
   <div class="modal-footer">
@@ -807,9 +818,9 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
   <div class="modal-title">🏭 Nueva Orden de Producción</div>
   <div class="form-grid">
     <div class="ff full"><label>Receta</label><select id="prod-receta" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:8px 11px;font-size:12px;outline:none;width:100%;" onchange="onProdRecetaChange()"><option value="">Seleccionar…</option></select></div>
-    <div class="ff full"><label>Presentación (tamaño de envase)</label><select id="prod-presentacion" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:8px 11px;font-size:12px;outline:none;width:100%;"><option value="">Selecciona una receta primero…</option></select></div>
-    <div class="ff full" id="prod-costo-info" style="display:none;background:rgba(212,168,75,.07);border:1px solid rgba(212,168,75,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);"></div>
-    <div class="ff"><label>Cantidad de Lotes Planeados</label><input id="prod-lotes" type="number" value="1" min="1"></div>
+    <div class="ff full"><label>Presentación (tamaño de envase)</label><select id="prod-presentacion" onchange="updateProdInfo()" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:8px 11px;font-size:12px;outline:none;width:100%;"><option value="">Selecciona una receta primero…</option></select></div>
+    <div id="prod-costo-info" style="grid-column:1/-1;display:none;background:rgba(212,168,75,.07);border:1px solid rgba(212,168,75,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);"></div>
+    <div class="ff"><label>Cantidad de Lotes Planeados</label><input id="prod-lotes" type="number" value="1" min="1" oninput="updateProdInfo()"></div>
     <div class="ff"><label>Fecha</label><input id="prod-fecha" type="date"></div>
     <div class="ff"><label>Operario Responsable</label><input id="prod-operario" placeholder="Nombre del operario"></div>
     <div class="ff"><label>Tipo de Producción</label>
@@ -831,15 +842,20 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
   <div class="modal-title">✅ Confirmar Producción</div>
   <div id="confirm-prod-info" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--text-muted);"></div>
   <div class="form-grid">
-    <div class="ff full"><label>Cantidad Real Producida (lotes)</label>
-      <input id="confirm-prod-lotes" type="number" step="0.1" min="0" placeholder="Cantidad real producida">
+    <div class="ff"><label>Lotes producidos (insumos usados)</label>
+      <input id="confirm-prod-lotes" type="number" step="0.1" min="0" oninput="onConfirmLotesChange()">
     </div>
+    <div class="ff"><label id="confirm-prod-unidades-lbl">Unidades reales obtenidas</label>
+      <input id="confirm-prod-unidades" type="number" step="1" min="0" oninput="calcConfirmProd()">
+    </div>
+    <div id="confirm-prod-calc" style="grid-column:1/-1;background:rgba(212,168,75,.07);border:1px solid rgba(212,168,75,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);line-height:1.7;"></div>
+    <div id="confirm-prod-stock" style="grid-column:1/-1;display:none;background:rgba(200,80,70,.08);border:1px solid rgba(200,80,70,.3);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);"></div>
     <div class="ff full"><label>Notas de Confirmación (opcional)</label>
       <textarea id="confirm-prod-notas" rows="2" style="resize:vertical;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:8px 11px;font-size:12px;outline:none;width:100%;"></textarea>
     </div>
   </div>
   <div style="background:rgba(106,177,135,.07);border:1px solid rgba(106,177,135,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);margin-top:12px;">
-    Al confirmar: se descuentan los insumos usados y se agrega al inventario.
+    Al confirmar: se descuentan los insumos y envases usados, y las unidades reales entran al inventario. El costo por unidad se recalcula con la cantidad real.
   </div>
   <div class="modal-footer">
     <button class="btn btn-secondary" onclick="closeModal('modal-confirm-prod')">Cancelar</button>
@@ -856,9 +872,10 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
         <option value="">Seleccionar producto…</option>
       </select>
     </div>
-    <div class="ff"><label>Cantidad (lotes)</label><input id="ven-qty" type="number" value="1" min="1" oninput="calcVentaTotal()"></div>
-    <div class="ff"><label>Precio Unitario</label><input id="ven-precio" type="number" step="0.01" value="0" oninput="calcVentaTotal()"></div>
+    <div class="ff"><label>Cantidad (unidades)</label><input id="ven-qty" type="number" value="1" min="1" step="1" oninput="calcVentaTotal()"></div>
+    <div class="ff"><label>Precio por Unidad</label><input id="ven-precio" type="number" step="0.01" value="0" oninput="calcVentaTotal()"></div>
     <div class="ff full"><label>Total (calculado)</label><input id="ven-total" readonly style="color:var(--accent);font-family:'DM Mono',monospace;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 11px;width:100%;outline:none;"></div>
+    <div id="ven-info" style="grid-column:1/-1;display:none;background:rgba(212,168,75,.07);border:1px solid rgba(212,168,75,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);"></div>
     <div class="ff"><label>Fecha</label><input id="ven-fecha" type="date"></div>
     <div class="ff"><label>Cliente</label><input id="ven-cliente" placeholder="Nombre del cliente"></div>
     <div class="ff"><label>Estado</label>
@@ -893,6 +910,7 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
       </select>
     </div>
     <div class="ff"><label>Precio de Venta</label><input id="pres-precio" type="number" step="0.01" value="0"></div>
+    <div class="ff"><label>Unidades que salen por lote</label><input id="pres-unidades" type="number" step="0.1" min="0" oninput="calcPresPreview()"></div>
     <div class="ff full" id="pres-preview" style="display:none;background:rgba(212,168,75,.07);border:1px solid rgba(212,168,75,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);"></div>
   </div>
   <div class="modal-footer">
@@ -977,44 +995,166 @@ const fmtG  = n  => Number(n||0).toFixed(4);
 const insumoCPG = i => (!i||!i.um||i.um==0) ? 0 : i.cmaster/i.um;
 const getCPG    = code => { const i=DB.insumos[code]; return i ? insumoCPG(i) : 0; };
 
-// FIFO: returns weighted-average cost-per-gram for `qtyNeeded` grams of `code`,
-// consuming purchases oldest-first and skipping what confirmed productions already used.
+// ── Fechas en hora local (Perú) ──
+const toLocalISO = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString();
+const hoyLocal   = () => toLocalISO(new Date()).slice(0,10);
+const mesLocal   = () => hoyLocal().slice(0,7);
+// Convierte una fecha guardada (YYYY-MM-DD o ISO con hora) a YYYY-MM-DD local.
+const fechaLocal = s => {
+  if(!s) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d=new Date(s); return isNaN(d) ? String(s).slice(0,10) : toLocalISO(d).slice(0,10);
+};
+const cmpEntrada = (a,b) => (a.fecha<b.fecha?-1:a.fecha>b.fecha?1:String(a.id||'').localeCompare(String(b.id||'')));
+const fmtN = (n,d=0) => Number(n||0).toLocaleString('es-PE',{maximumFractionDigits:d,minimumFractionDigits:0});
+
+// FIFO genérico: salta `skip` unidades ya consumidas y valoriza `qty` unidades
+// siguientes. Si no alcanza, completa con el último costo conocido.
+function fifoCosto(entradas, skip, qty, fallback) {
+  if(!entradas.length || !(qty>0)) return fallback;
+  let taken=0, total=0;
+  for(const e of entradas) {
+    if(skip>=e.qty){ skip-=e.qty; continue; }
+    const take=Math.min(e.qty-skip, qty-taken); skip=0;
+    total+=take*e.costo; taken+=take;
+    if(taken>=qty) break;
+  }
+  if(taken<qty){ total+=(qty-taken)*entradas[entradas.length-1].costo; taken=qty; }
+  return taken>0 ? total/taken : fallback;
+}
+
+// ── Presentaciones ──
+// "Base" = presentación sin id (usa envase/precio de la receta).
+const getPres   = (r,presId) => presId ? (r?.presentaciones?.[presId]||null) : null;
+const presEnv   = (r,pres) => pres ? Number(pres.envase||0) : Number(r?.envase||0);
+const presFactor= (r,pres) => { const b=Number(r?.envase||0), e=presEnv(r,pres); return (b>0&&e>0)?e/b:1; };
+// Unidades que salen de cada lote: lo que el usuario ingresa. En la Base es la
+// "Cantidad por Lote" de la receta; en cada presentación, su campo "Unidades por lote".
+// Si una presentación no lo tiene, se sugiere escalando la Base por tamaño.
+const unidadesSugeridas = (r,pres) => (Number(r?.orden)||1)/presFactor(r,pres);
+const unidadesPorLote = (r,pres) => (pres && Number(pres.unidadesLote)>0) ? Number(pres.unidadesLote) : unidadesSugeridas(r,pres);
+const presPrecio = (r,pres) => pres ? (Number(pres.precio)||Number(r?.precio)||0) : Number(r?.precio||0);
+const presTipo   = pres => pres?.tipo==='semiprocesado' ? 'semiprocesado' : 'terminado';
+const presLabel  = (r,pres) => pres ? `${pres.nombre} (${pres.envase}g/ml)` : `Base (${r?.envase||'?'}g/ml)`;
+const prodKey    = (recetaId,presId) => recetaId+'|'+(presId||'');
+// Costo estimado por unidad (próximo lote, FIFO) de una presentación.
+function costoPresEstimado(r,pres) {
+  const bc=calcCosts(r), upl=unidadesPorLote(r,pres);
+  const ing=upl>0?bc.total/upl:0;
+  const env=pres?.envaseCode?getFifoCost(pres.envaseCode,1):0;
+  return { ing, env, unit:ing+env, upl, lote:bc.total };
+}
+// Lista de presentaciones de una receta (Base primero).
+const presList = r => [null, ...Object.values(r?.presentaciones||{})];
+
+// ── Órdenes de producción ──
+const prodLotes = p => Number(p.actualLotes||p.lotes||0);
+// Unidades por lote guardadas en la orden; para órdenes antiguas se calcula.
+function prodUPL(p) {
+  if(Number(p.unidadesPorLote)>0) return Number(p.unidadesPorLote);
+  const r=DB.recetas[p.recetaId], pr=getPres(r,p.presId);
+  if(pr && Number(pr.unidadesLote)>0) return Number(pr.unidadesLote);
+  const b=Number(r?.envase||0), e=Number(p.presEnvase||b);
+  return (Number(r?.orden)||1)*((b>0&&e>0)?b/e:1);
+}
+const prodEsSemi = p => p.tipo==='semiprocesado';
+const prodUnidadesReales = p => p.unidadesReales!=null ? Number(p.unidadesReales) : prodLotes(p)*prodUPL(p);
+const prodGramosReales   = p => Number(p.gramosReales)>0 ? Number(p.gramosReales) : prodUnidadesReales(p)*Number(p.presEnvase||0);
+const prodCostoLote      = p => Number(p.costoLoteReal ?? p.costFifoLote ?? 0);
+// Costo real por unidad producida (con la cantidad real confirmada).
+function prodCostoUnitReal(p) {
+  if(p.costoUnitReal!=null) return Number(p.costoUnitReal);
+  const u=prodUnidadesReales(p);
+  return (p.costFifoLote&&u>0) ? p.costFifoLote/u : Number(p.costUnit||0);
+}
+const semiCodeDe = recetaId => 'SEMI_'+recetaId;
+function prodsCompletadas() {
+  return Object.values(DB.produccion).filter(p=>p.estado==='completado')
+    .sort((a,b)=>String(a.fechaConfirmacion||a.fecha||'').localeCompare(String(b.fechaConfirmacion||b.fecha||'')));
+}
+// Insumos que consume una orden: {code: cantidad}. Las confirmadas guardan una foto
+// del consumo; si no la tienen (antiguas), se calcula con la receta actual.
+function consumoDeProd(p, lotes) {
+  if(lotes==null && Array.isArray(p.consumoLista)) {
+    const o={}; p.consumoLista.forEach(c=>{ if(c&&c.code) o[c.code]=(o[c.code]||0)+Number(c.qty||0); }); return o;
+  }
+  const r=DB.recetas[p.recetaId], out={};
+  const L = lotes ?? prodLotes(p);
+  Object.values(r?.ingredients||{}).forEach(ri=>{ out[ri.code]=(out[ri.code]||0)+Number(ri.qty||0)*L; });
+  if(p.presEnvaseCode) {
+    const u = lotes==null ? prodUnidadesReales(p) : L*prodUPL(p);
+    out[p.presEnvaseCode]=(out[p.presEnvaseCode]||0)+u;
+  }
+  return out;
+}
+function consumoInsumo(code) {
+  let t=0; prodsCompletadas().forEach(p=>{ t+=Number(consumoDeProd(p)[code]||0); }); return t;
+}
+
+// ── Insumos: entradas (compras + semiprocesados producidos), FIFO y stock ──
+function entradasInsumo(code) {
+  const e=[];
+  Object.values(DB.compras).forEach(c=>{
+    if(c.ingCode!==code) return;
+    const q=Number(c.um||c.qty||0); if(!(q>0)) return;
+    e.push({fecha:c.date||'', id:c.id||'', qty:q, costo:Number(c.costPerG||0), prov:c.prov||'', monto:Number(c.cmaster||c.pricePaid||0), origen:'compra'});
+  });
+  Object.values(DB.produccion).forEach(p=>{
+    if(p.estado!=='completado' || !prodEsSemi(p) || semiCodeDe(p.recetaId)!==code) return;
+    const g=prodGramosReales(p); if(!(g>0)) return;
+    const monto=prodCostoLote(p);
+    e.push({fecha:fechaLocal(p.fechaConfirmacion)||p.fecha||'', id:p.id||'', qty:g, costo:monto/g, prov:'PROCADE (producción)', monto, origen:'produccion'});
+  });
+  return e.sort(cmpEntrada);
+}
+// FIFO: costo por gramo promedio de `qtyNeeded` g de `code`, saltando lo ya consumido.
 function getFifoCost(code, qtyNeeded) {
-  const purs = Object.values(DB.compras)
-    .filter(c => c.ingCode === code && Number(c.um || 0) > 0)
-    .sort((a, b) => ((a.date||'') < (b.date||'') ? -1 : (a.date||'') > (b.date||'') ? 1 : (a.id||'').localeCompare(b.id||'')));
-  if (!purs.length || !(qtyNeeded > 0)) return getCPG(code);
+  return fifoCosto(entradasInsumo(code), consumoInsumo(code), qtyNeeded, getCPG(code));
+}
+// Stock real (puede ser negativo si se produjo sin registrar compras).
+function getStockInsumo(code) {
+  return entradasInsumo(code).reduce((s,e)=>s+e.qty,0) - consumoInsumo(code);
+}
+// Faltantes para producir `lotes` de una orden (o borrador de orden).
+function faltantesInsumos(p, lotes) {
+  const req=consumoDeProd(p, lotes), out=[];
+  Object.entries(req).forEach(([code,qty])=>{
+    const stock=getStockInsumo(code);
+    if(qty>stock+1e-6) out.push({code, name:DB.insumos[code]?.name||code, req:qty, stock, falta:qty-Math.max(0,stock)});
+  });
+  return out;
+}
+// Stock mínimo: el definido en el insumo, o si no hay, lo que necesita 1 lote
+// de la receta que más lo usa.
+function stockMinInsumo(code) {
+  const def=Number(DB.insumos[code]?.stockMin||0); if(def>0) return def;
+  let m=0;
+  Object.values(DB.recetas).forEach(r=>Object.values(r.ingredients||{}).forEach(ri=>{ if(ri.code===code) m=Math.max(m,Number(ri.qty||0)); }));
+  return m;
+}
 
-  // How much of this ingredient has already been consumed by confirmed productions,
-  // ordered by confirmation date so FIFO order is preserved across batches.
-  let consumed = 0;
-  Object.values(DB.produccion)
-    .filter(p => p.estado === 'completado')
-    .sort((a, b) => ((a.fechaConfirmacion||a.fecha||'') < (b.fechaConfirmacion||b.fecha||'') ? -1 : 1))
-    .forEach(p => {
-      const rec = DB.recetas[p.recetaId]; if (!rec) return;
-      Object.values(rec.ingredients || {}).forEach(ri => {
-        if (ri.code === code) consumed += ri.qty * Number(p.actualLotes || p.lotes);
-      });
-    });
-
-  // Walk FIFO queue: skip `consumed` grams already used, then price `qtyNeeded`.
-  let skip = consumed, taken = 0, costTotal = 0;
-  for (const pur of purs) {
-    const purQty = Number(pur.um || 0);
-    const cpg    = Number(pur.costPerG || 0);
-    if (skip >= purQty) { skip -= purQty; continue; }
-    const available = purQty - skip; skip = 0;
-    const take = Math.min(available, qtyNeeded - taken);
-    costTotal += take * cpg; taken += take;
-    if (taken >= qtyNeeded) break;
-  }
-  // If stock runs out, extend with the most recent purchase price.
-  if (taken < qtyNeeded && purs.length) {
-    costTotal += (qtyNeeded - taken) * Number(purs[purs.length - 1].costPerG || 0);
-    taken = qtyNeeded;
-  }
-  return taken > 0 ? costTotal / taken : getCPG(code);
+// ── Productos terminados: stock en unidades por receta + presentación ──
+const ventaKey = v => prodKey(v.recetaId, v.presId);
+function entradasProducto(key) {
+  return prodsCompletadas().filter(p=>!prodEsSemi(p) && prodKey(p.recetaId,p.presId)===key)
+    .map(p=>({fecha:fechaLocal(p.fechaConfirmacion)||p.fecha||'', id:p.id, qty:prodUnidadesReales(p), costo:prodCostoUnitReal(p)}))
+    .filter(e=>e.qty>0);
+}
+function vendidoProducto(key) {
+  return Object.values(DB.ventas).filter(v=>v.estado!=='cancelado' && ventaKey(v)===key).reduce((s,v)=>s+Number(v.qty||0),0);
+}
+function getStockProducto(key) {
+  return entradasProducto(key).reduce((s,e)=>s+e.qty,0) - vendidoProducto(key);
+}
+// Costo real (FIFO sobre lo producido) de vender `qty` unidades ahora.
+function costoVentaFifo(key, qty) {
+  const [recetaId,presId]=key.split('|'); const r=DB.recetas[recetaId];
+  const est=r?costoPresEstimado(r,getPres(r,presId)).unit:0;
+  return fifoCosto(entradasProducto(key), vendidoProducto(key), qty, est);
+}
+// Último costo real producido de una presentación (null si nunca se produjo).
+function ultimoCostoReal(key) {
+  const e=entradasProducto(key); return e.length ? e[e.length-1].costo : null;
 }
 const escH  = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -1037,38 +1177,6 @@ function estBadge(est) {
 
 const getR = () => DB.recetas[CUR_RECIPE_ID] || null;
 
-function getStockInsumo(code) {
-  let t = 0;
-  // Sumar desde compras (compatibilidad: campo um o qty)
-  Object.values(DB.compras).forEach(c => { if(c.ingCode === code) t += Number(c.um || c.qty || 0); });
-  // Descontar uso en producciones confirmadas (tipo normal)
-  Object.values(DB.produccion).forEach(p => {
-    if(p.estado === 'completado' && p.tipo !== 'semiprocesado') {
-      const receta = DB.recetas[p.recetaId];
-      if(receta && receta.ingredients) {
-        Object.values(receta.ingredients).forEach(ing => {
-          if(ing.code === code) t -= ing.qty * Number(p.actualLotes || p.lotes);
-        });
-      }
-    }
-  });
-  return Math.max(0, t);
-}
-
-function getStockProducto(recetaId) {
-  let t = 0;
-  // Sumar desde producciones completadas
-  Object.values(DB.produccion).forEach(p => {
-    if(p.recetaId === recetaId && p.estado === 'completado' && p.tipo !== 'semiprocesado') {
-      t += Number(p.actualLotes || p.lotes);
-    }
-  });
-  // Descontar ventas no canceladas
-  Object.values(DB.ventas).forEach(v => {
-    if(v.recetaId === recetaId && v.estado !== 'cancelado') t -= Number(v.qty || 0);
-  });
-  return Math.max(0, t);
-}
 
 // ════════════════════════════════════════════════════════
 // SAVE INDICATOR
@@ -1092,15 +1200,21 @@ function subscribeAll() {
   const paths = {
     insumos:    () => { renderInsumosTable(); renderSidebar(CUR_TAB); renderDashboard(); if(CUR_RECIPE_ID) refreshDetail(); },
     recetas:    () => { renderRecipeGrid(); renderSidebar(CUR_TAB); renderDashboard(); renderPricing(); if(CUR_RECIPE_ID) renderRecipeDetail(); },
-    produccion: () => { renderProduccion(); renderDashboard(); renderSidebar(CUR_TAB); renderInvProductos(); },
+    produccion: () => { renderProduccion(); renderDashboard(); renderSidebar(CUR_TAB); renderInvProductos(); renderInvInsumos(); renderInsumosTable(); renderPricing(); if(CUR_RECIPE_ID) refreshDetail(); },
     compras:    () => { renderCompras(); renderDashboard(); renderSidebar(CUR_TAB); renderInvInsumos(); renderInsumosTable(); },
-    ventas:     () => { renderVentas(); renderDashboard(); renderSidebar(CUR_TAB); },
+    ventas:     () => { renderVentas(); renderDashboard(); renderSidebar(CUR_TAB); renderInvProductos(); },
     usuarios:   () => { if(CUR?.role==='admin') loadAdminUsers(); },
     config:     () => { applyConfig(); },
   };
   Object.entries(paths).forEach(([key, handler]) => {
     const r = ref(db, key);
-    onValue(r, snap => { DB[key] = snap.val() || {}; handler(); });
+    onValue(r, snap => {
+      DB[key] = snap.val() || {};
+      // Registros antiguos se guardaron con id vacío: usar la clave de Firebase.
+      if(['produccion','compras','ventas'].includes(key))
+        Object.entries(DB[key]).forEach(([k,v])=>{ if(v&&typeof v==='object'&&!v.id) v.id=k; });
+      handler();
+    });
     RT_LISTENERS.push({ ref: r });
   });
   document.getElementById('rt-dot').style.background = 'var(--green)';
@@ -1419,29 +1533,70 @@ async function seedDefaultData() {
 // ════════════════════════════════════════════════════════
 // RENDER: DASHBOARD
 // ════════════════════════════════════════════════════════
-function renderDashboard() {
-  document.getElementById('st-recetas').textContent = Object.keys(DB.recetas).length;
-  document.getElementById('st-insumos').textContent = Object.keys(DB.insumos).length;
-  const mes = new Date().toISOString().slice(0,7);
-  const prodMes = Object.values(DB.produccion).filter(p=>p.fecha&&p.fecha.startsWith(mes)).length;
-  document.getElementById('st-prod').textContent = prodMes;
-  const ingMes = Object.values(DB.ventas).filter(v=>v.fecha&&v.fecha.startsWith(mes)).reduce((s,v)=>s+Number(v.total||0),0);
-  document.getElementById('st-ventas').textContent = fmt(ingMes);
+// Costo de una venta: el guardado al vender; para ventas antiguas se estima.
+function ventaCosto(v) {
+  if(v.costoTotal!=null) return {total:Number(v.costoTotal), estimado:false};
+  const r=DB.recetas[v.recetaId]; if(!r) return {total:0, estimado:true};
+  const key=ventaKey(v), real=ultimoCostoReal(key);
+  const cu=real!=null?real:costoPresEstimado(r,getPres(r,v.presId)).unit;
+  return {total:cu*Number(v.qty||0), estimado:true};
+}
+const ventaLabel = v => escH(v.producto||'—')+(v.presNombre?` <span class="muted" style="font-size:10px">${escH(v.presNombre)}</span>`:'');
 
-  document.getElementById('dash-recetas').innerHTML = Object.values(DB.recetas).map(r=>{
-    const c=calcCosts(r), mg=r.precio>0?((r.precio-c.unit)/r.precio*100).toFixed(1)+'%':'—';
-    const mc=r.precio>c.unit?'green':(r.precio===0?'muted':'red');
-    return `<tr onclick="openRecipe('${r.id}')" style="cursor:pointer"><td><strong>${escH(r.name)}</strong><br><span class="muted" style="font-size:10px">${r.cat}</span></td><td class="accent mono">${fmt(c.unit)}</td><td class="mono">${r.precio>0?fmt(r.precio):'<span style="color:var(--text-dim)">—</span>'}</td><td class="${mc} mono">${mg}</td></tr>`;
-  }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:20px">Sin recetas</td></tr>';
+function renderDashboard() {
+  const mes = mesLocal();
+  // Ventas del mes (sin canceladas) y ganancia real
+  const vMes = Object.values(DB.ventas).filter(v=>v.estado!=='cancelado'&&fechaLocal(v.fecha).startsWith(mes));
+  const ingMes = vMes.reduce((s,v)=>s+Number(v.total||0),0);
+  let costoMes=0, nEst=0;
+  vMes.forEach(v=>{ const c=ventaCosto(v); costoMes+=c.total; if(c.estimado) nEst++; });
+  const gan=ingMes-costoMes;
+  document.getElementById('st-ventas').textContent = fmt(ingMes);
+  document.getElementById('st-ventas-sub').textContent = `${vMes.length} venta${vMes.length===1?'':'s'} · sin canceladas`;
+  const gEl=document.getElementById('st-ganancia'); gEl.textContent = fmt(gan);
+  gEl.className='sc-val '+(gan<0?'':'green'); gEl.style.color=gan<0?'var(--red)':'';
+  document.getElementById('st-ganancia-sub').textContent = ingMes>0
+    ? `margen ${(gan/ingMes*100).toFixed(1)}%`+(nEst?` · ${nEst} con costo estimado`:'')
+    : 'ingresos − costo real vendido';
+  // Compras del mes
+  const cMes = Object.values(DB.compras).filter(c=>fechaLocal(c.date).startsWith(mes));
+  document.getElementById('st-compras').textContent = fmt(cMes.reduce((s,c)=>s+Number(c.cmaster||c.pricePaid||0),0));
+  document.getElementById('st-compras-sub').textContent = `${cMes.length} compra${cMes.length===1?'':'s'} de insumos`;
+  // Producción del mes: lotes confirmados
+  const pMes = prodsCompletadas().filter(p=>fechaLocal(p.fechaConfirmacion||p.fecha).startsWith(mes));
+  document.getElementById('st-prod').textContent = fmtN(pMes.reduce((s,p)=>s+prodLotes(p),0),2);
+  const uMes = pMes.filter(p=>!prodEsSemi(p)).reduce((s,p)=>s+prodUnidadesReales(p),0);
+  document.getElementById('st-prod-sub').textContent = `lotes confirmados · ${fmtN(uMes,1)} unidades`;
+
+  // Costos y márgenes por presentación (solo producto terminado)
+  const filas=[];
+  Object.values(DB.recetas).forEach(r=>presList(r).forEach(pres=>{
+    if(presTipo(pres)==='semiprocesado') return;
+    const est=costoPresEstimado(r,pres), real=ultimoCostoReal(prodKey(r.id,pres?.id));
+    const precio=presPrecio(r,pres), cu=real!=null?real:est.unit;
+    const mg=precio>0?((precio-cu)/precio*100).toFixed(1)+'%':'—';
+    const mc=precio===0?'muted':(precio>cu?'green':'red');
+    filas.push(`<tr onclick="openRecipe('${r.id}')" style="cursor:pointer"><td><strong>${escH(r.name)}</strong><br><span class="muted" style="font-size:10px">${escH(presLabel(r,pres))}</span></td><td class="mono">${fmt(est.unit)}</td><td class="accent mono">${real!=null?fmt(real):'<span style="color:var(--text-dim)">—</span>'}</td><td class="mono">${precio>0?fmt(precio):'<span style="color:var(--text-dim)">—</span>'}</td><td class="${mc} mono">${mg}${real==null&&precio>0?' <span class="muted" style="font-size:9px">est.</span>':''}</td></tr>`);
+  }));
+  document.getElementById('dash-recetas').innerHTML = filas.join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">Sin recetas</td></tr>';
+
+  // Stock bajo
+  const bajos=Object.values(DB.insumos).map(i=>({i,stock:getStockInsumo(i.code),min:stockMinInsumo(i.code)}))
+    .filter(x=>x.min>0&&x.stock<x.min).sort((a,b)=>(a.stock/a.min)-(b.stock/b.min));
+  document.getElementById('st-bajo').textContent = bajos.length;
+  document.getElementById('dash-bajo').innerHTML = bajos.slice(0,8).map(x=>`<tr><td>${escH(x.i.name)}<br><span class="muted" style="font-size:9px">${escH(x.i.code)}</span></td><td class="mono ${x.stock<=0?'red':''}">${fmtN(x.stock,1)}</td><td class="mono muted">${fmtN(x.min,1)}</td></tr>`).join('')
+    + (bajos.length>8?`<tr><td colspan="3" class="muted" style="text-align:center;font-size:10px">y ${bajos.length-8} más — ver Inventario</td></tr>`:'')
+    || '<tr><td colspan="3" style="text-align:center;color:var(--text-dim);padding:20px">Todo con stock suficiente</td></tr>';
 
   document.getElementById('dash-prod').innerHTML = Object.values(DB.produccion)
     .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,5)
-    .map(p=>`<tr><td>${escH(p.recetaNombre||'—')}</td><td class="mono">${p.lotes}</td><td class="mono muted">${p.fecha||'—'}</td><td>${estBadge(p.estado)}</td></tr>`).join('')
-    || '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:20px">Sin órdenes</td></tr>';
+    .map(p=>`<tr><td>${escH(p.recetaNombre||'—')}<br><span class="muted" style="font-size:10px">${escH(p.presNombre||'Base')}</span></td><td class="mono">${p.estado==='completado'?fmtN(prodLotes(p),2):p.lotes}</td><td class="mono">${p.estado==='completado'?(prodEsSemi(p)?fmtN(prodGramosReales(p))+' g':fmtN(prodUnidadesReales(p),1)):'—'}</td><td class="mono muted">${p.fecha||'—'}</td><td>${estBadge(p.estado)}</td></tr>`).join('')
+    || '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">Sin órdenes</td></tr>';
 
   document.getElementById('dash-ventas').innerHTML = Object.values(DB.ventas)
     .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,5)
-    .map(v=>`<tr><td class="mono muted">${v.fecha||'—'}</td><td>${escH(v.producto||'—')}</td><td class="mono">${v.qty}</td><td class="accent mono">${fmt(v.total)}</td><td class="muted">${escH(v.cliente||'—')}</td><td>${estBadge(v.estado)}</td></tr>`).join('')
+    .map(v=>{ const c=ventaCosto(v), g=Number(v.total||0)-c.total;
+      return `<tr><td class="mono muted">${v.fecha||'—'}</td><td>${ventaLabel(v)}</td><td class="mono">${fmtN(v.qty,1)}</td><td class="accent mono">${fmt(v.total)}</td><td class="mono ${v.estado==='cancelado'?'muted':(g<0?'red':'green')}">${v.estado==='cancelado'?'—':fmt(g)+(c.estimado?'*':'')}</td><td>${estBadge(v.estado)}</td></tr>`; }).join('')
     || '<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:20px">Sin ventas</td></tr>';
 }
 
@@ -1463,28 +1618,35 @@ function renderRecipeGrid() {
   if(!recs.length){grid.innerHTML='<div style="text-align:center;padding:48px;color:var(--text-dim)">🍳<br><br>No se encontraron recetas</div>';return;}
   grid.innerHTML=recs.map(r=>{
     const c=calcCosts(r), mg=r.precio>0?((r.precio-c.unit)/r.precio*100).toFixed(1)+'%':'—';
-    const totalPesoCard=Object.values(r.ingredients||{}).reduce((s,ri)=>s+Number(ri.qty||0),0);
-    const rendCard=(r.envase&&r.envase>0)?(totalPesoCard/r.envase).toFixed(1)+'un':'—';
+    const rendCard=1+Object.keys(r.presentaciones||{}).length;
     return `<div class="recipe-card" onclick="openRecipe('${r.id}')">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
         <div><div class="rc-name">${escH(r.name)}</div><div class="rc-meta">${r.cat} · ${Object.keys(r.ingredients||{}).length} insumos</div></div>
         <button class="icon-btn" title="Duplicar receta" onclick="event.stopPropagation();duplicateRecipe('${r.id}')" style="font-size:15px;opacity:.6">⧉</button>
       </div>
-      <div class="rc-stats"><div class="rc-stat"><div class="lbl">Costo Unit.</div><div class="val accent">${fmt(c.unit)}</div></div><div class="rc-stat"><div class="lbl">Cant. x Lote</div><div class="val">${r.orden}</div></div><div class="rc-stat"><div class="lbl">Rendimiento</div><div class="val">${rendCard}</div></div><div class="rc-stat"><div class="lbl">Margen</div><div class="val ${r.precio>c.unit?'accent':''}">${mg}</div></div></div>
+      <div class="rc-stats"><div class="rc-stat"><div class="lbl">Costo Unit.</div><div class="val accent">${fmt(c.unit)}</div></div><div class="rc-stat"><div class="lbl">Cant. x Lote</div><div class="val">${r.orden}</div></div><div class="rc-stat"><div class="lbl">Presentaciones</div><div class="val">${rendCard}</div></div><div class="rc-stat"><div class="lbl">Margen</div><div class="val ${r.precio>c.unit?'accent':''}">${mg}</div></div></div>
     </div>`;
   }).join('');
 }
 
 function renderPricing() {
   const el=document.getElementById('pricing-rows'); if(!el) return;
-  el.innerHTML=Object.values(DB.recetas).map(r=>{
-    const c=calcCosts(r), mg=r.precio>0?(r.precio-c.unit)/r.precio*100:0;
+  const inp=(val,onchg)=>canWrite()
+    ?`<input style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:5px 9px;font-family:'DM Mono',monospace;font-size:12px;width:95px;outline:none" type="number" step="0.01" value="${val}" onchange="${onchg}">`
+    :`<span style="font-family:'DM Mono',monospace">${fmt(val)}</span>`;
+  const rows=[];
+  Object.values(DB.recetas).forEach(r=>presList(r).forEach(pres=>{
+    if(presTipo(pres)==='semiprocesado') return;
+    const est=costoPresEstimado(r,pres), real=ultimoCostoReal(prodKey(r.id,pres?.id));
+    const c=real!=null?real:est.unit, precio=presPrecio(r,pres);
+    const mg=precio>0?(precio-c)/precio*100:0;
     const mc=mg>40?'var(--green)':mg>20?'var(--accent)':'var(--red)';
-    const priceInput=canWrite()
-      ?`<input style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:5px 9px;font-family:'DM Mono',monospace;font-size:12px;width:95px;outline:none" type="number" step="0.01" value="${r.precio}" onchange="updateRecipePrecio('${r.id}',Number(this.value))">`
-      :`<span style="font-family:'DM Mono',monospace">${fmt(r.precio)}</span>`;
-    return `<div class="price-row"><div><div style="font-weight:600">${escH(r.name)}</div><div style="color:var(--text-muted);font-size:10px">${r.cat} · Costo MP: ${fmt(c.unit)}/un</div><div class="mg-bar" style="width:160px;margin-top:5px"><div class="mg-fill" style="width:${Math.min(mg,100)}%;background:${mc}"></div></div></div><div><div class="price-lbl">Costo Unit.</div><div style="font-family:'DM Mono',monospace;color:var(--accent)">${fmt(c.unit)}</div></div><div><div class="price-lbl">Precio Venta</div>${priceInput}</div><div><div class="price-lbl">Margen</div><div style="font-family:'DM Mono',monospace;color:${mc};font-size:14px">${mg.toFixed(1)}%</div></div><div><div class="price-lbl">Ganancia/un</div><div style="font-family:'DM Mono',monospace;color:${mc}">${fmt(r.precio-c.unit)}</div></div></div>`;
-  }).join('');
+    const priceInput=pres
+      ? inp(Number(pres.precio)||0, `updatePresPrecio('${r.id}','${pres.id}',Number(this.value))`)
+      : inp(Number(r.precio)||0, `updateRecipePrecio('${r.id}',Number(this.value))`);
+    rows.push(`<div class="price-row"><div><div style="font-weight:600">${escH(r.name)} <span style="color:var(--text-muted);font-weight:400;font-size:11px">· ${escH(presLabel(r,pres))}</span></div><div style="color:var(--text-muted);font-size:10px">${escH(r.cat)} · Est. ${fmt(est.unit)}/un${est.env>0?` (ing. ${fmt(est.ing)} + env. ${fmt(est.env)})`:''} · ${fmtN(est.upl,1)} un/lote</div><div class="mg-bar" style="width:160px;margin-top:5px"><div class="mg-fill" style="width:${Math.max(0,Math.min(mg,100))}%;background:${mc}"></div></div></div><div><div class="price-lbl">${real!=null?'Costo Real':'Costo Est.'}</div><div style="font-family:'DM Mono',monospace;color:var(--accent)">${fmt(c)}</div></div><div><div class="price-lbl">Precio Venta</div>${priceInput}</div><div><div class="price-lbl">Margen</div><div style="font-family:'DM Mono',monospace;color:${mc};font-size:14px">${mg.toFixed(1)}%</div></div><div><div class="price-lbl">Ganancia/un</div><div style="font-family:'DM Mono',monospace;color:${mc}">${fmt(precio-c)}</div></div></div>`);
+  }));
+  el.innerHTML=rows.join('')||'<div style="text-align:center;padding:24px;color:var(--text-dim)">Sin recetas</div>';
 }
 
 // ── Recipe Detail ──
@@ -1501,21 +1663,26 @@ window.openRecipe = id => {
 window.onDetailPresChange = () => {
   CUR_PRES_ID = document.getElementById('det-active-pres')?.value || null;
   const r=getR(); if(!r) return;
-  const bc=calcCosts(r);
-  const pres=CUR_PRES_ID?r.presentaciones?.[CUR_PRES_ID]:null;
-  const factor=(pres&&r.envase&&pres.envase)?pres.envase/r.envase:1;
-  const envaseCost=pres?.envaseCode?getFifoCost(pres.envaseCode,1):0;
-  const cuSel=bc.unit*factor+envaseCost;
-  const totalSel=cuSel*(r.orden||1);
-  const precioRef=pres?.precio||r.precio||0;
-  const mg=precioRef>0?((precioRef-cuSel)/precioRef*100).toFixed(1)+'%':'—';
-  document.getElementById('cb-unit').textContent=fmt(cuSel);
-  document.getElementById('cb-total').textContent=fmt(totalSel);
+  const pres=getPres(r,CUR_PRES_ID);
+  const est=costoPresEstimado(r,pres);
+  const real=ultimoCostoReal(prodKey(r.id,pres?.id));
+  const precioRef=presPrecio(r,pres);
+  const cuRef=real!=null?real:est.unit;
+  const mg=precioRef>0?((precioRef-cuRef)/precioRef*100).toFixed(1)+'%':'—';
+  document.getElementById('cb-unit').textContent=fmt(est.unit);
+  document.getElementById('cb-total').textContent=fmt(est.lote+est.env*est.upl);
   const cm=document.getElementById('cb-margin'); cm.textContent=mg;
-  cm.className='cb-val '+(precioRef>cuSel?'green':(precioRef===0?'':'red'));
+  cm.className='cb-val '+(precioRef>cuRef?'green':(precioRef===0?'':'red'));
+  const sub=(id,txt)=>{const e=document.getElementById(id); if(e) e.textContent=txt;};
+  sub('cb-unit-sub', real!=null?`Real último lote: ${fmt(real)}`:'Estimado (aún sin producir)');
+  sub('cb-total-sub', est.env>0?`ingredientes ${fmt(est.lote)} + envases ${fmt(est.env*est.upl)}`:'');
+  sub('cb-margin-sub', precioRef>0?`${real!=null?'con costo real':'con costo estimado'} · precio ${fmt(precioRef)}`:'Sin precio de venta');
+  const env=presEnv(r,pres);
+  sub('cb-yield', `${fmtN(est.upl,2)} un × ${env}g`);
+  sub('cb-yield-sub', pres?(Number(pres.unidadesLote)>0?'ingresado en la presentación':'sugerido (ingrésalo en la presentación)'):'Cantidad por Lote de la receta');
   const tag=document.getElementById('det-pres-tipo-tag');
   if(tag){
-    const tipo=pres?.tipo||'terminado';
+    const tipo=presTipo(pres);
     tag.textContent=tipo==='semiprocesado'?'Semiprocesado → Insumos':'Terminado → Inventario';
     tag.style.background=tipo==='semiprocesado'?'rgba(106,177,135,.15)':'rgba(212,168,75,.15)';
     tag.style.color=tipo==='semiprocesado'?'var(--green)':'var(--yellow)';
@@ -1533,7 +1700,6 @@ function renderRecipeDetail() {
     sel.innerHTML=`<option value="">Base — ${r.envase}g/ml (Terminado)</option>`+
       presArr.map(p=>`<option value="${p.id}"${CUR_PRES_ID===p.id?' selected':''}>${escH(p.nombre)} — ${p.tipo==='semiprocesado'?'Semiprocesado':'Terminado'}</option>`).join('');
   }
-  onDetailPresChange();
   const ro=!canWrite();
   document.getElementById('det-fields').innerHTML=`
     <div class="rf-field"><label>Nombre</label><input value="${escH(r.name)}" ${ro?'readonly':''} onchange="updateRecipeField('name',this.value)"></div>
@@ -1547,22 +1713,21 @@ function renderRecipeDetail() {
   const bc=calcCosts(r);
   const totalPeso=Object.values(r.ingredients||{}).reduce((s,ri)=>s+Number(ri.qty||0),0);
   const presRow = p => {
-    const factor=(r.envase&&p.envase)?p.envase/r.envase:1;
-    const cuBase=bc.unit*factor;
-    const envaseCost=p.envaseCode?getFifoCost(p.envaseCode,1):0;
-    const cuTotal=cuBase+envaseCost;
+    const est=costoPresEstimado(r,p), real=ultimoCostoReal(prodKey(r.id,p.id));
     return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--surface2);">
       <div style="flex:1">
         <strong>${escH(p.nombre)}</strong> <span style="color:var(--text-dim);font-size:11px;font-family:'DM Mono',monospace">${p.envase}g/ml</span>
+        ${p.tipo==='semiprocesado'?`<span style="font-size:10px;color:var(--green);margin-left:6px">Semiprocesado</span>`:''}
         ${p.envaseName?`<span style="font-size:10px;color:var(--text-muted);margin-left:6px">📦 ${escH(p.envaseName)}</span>`:''}
       </div>
       <div style="text-align:right">
-        <div class="mono accent" style="font-size:12px">${fmt(cuTotal)}/un</div>
-        ${envaseCost>0?`<div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace">ing. ${fmt(cuBase)} + env. ${fmt(envaseCost)}</div>`:''}
+        <div class="mono accent" style="font-size:12px">${fmt(est.unit)}/un</div>
+        ${est.env>0?`<div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace">ing. ${fmt(est.ing)} + env. ${fmt(est.env)}</div>`:''}
+        ${real!=null?`<div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace">real ${fmt(real)}</div>`:''}
       </div>
-      <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace">×${factor.toFixed(3)}</div>
+      <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;display:flex;align-items:center;gap:4px" title="Unidades que salen por lote">${ro?fmtN(est.upl,2):`<input class="editable mono" type="number" step="0.1" min="0" style="width:64px" value="${Number(p.unidadesLote)>0?p.unidadesLote:''}" placeholder="${fmtN(est.upl,1)}" onchange="updatePresField('${p.id}','unidadesLote',Number(this.value)||0)">`} un/lote</div>
       ${p.precio>0?`<div class="mono" style="font-size:11px;color:var(--green)">${fmt(p.precio)} venta</div>`:''}
-      <button class="icon-btn danger" onclick="deletePresentacion('${p.id}')" title="Eliminar presentación">🗑</button>
+      ${ro?'':`<button class="icon-btn danger" onclick="deletePresentacion('${p.id}')" title="Eliminar presentación">🗑</button>`}
     </div>`;
   };
   const presRows=pres.map(presRow).join('');
@@ -1582,7 +1747,7 @@ function renderRecipeDetail() {
       <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--surface2);">
         <div style="flex:1"><strong>Base</strong> <span style="color:var(--text-dim);font-size:11px;font-family:'DM Mono',monospace">${r.envase}g/ml por unidad</span></div>
         <div class="mono accent" style="font-size:12px">${fmt(bc.unit)}/un</div>
-        <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace">×1.000</div>
+        <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace">${fmtN(r.orden||1,2)} un/lote</div>
         ${r.precio>0?`<div class="mono" style="font-size:11px;color:var(--green)">${fmt(r.precio)} venta</div>`:''}
         ${ro?'':`<div style="width:22px"></div>`}
       </div>
@@ -1593,18 +1758,12 @@ function renderRecipeDetail() {
 
 function refreshDetail() {
   const r=getR(); if(!r) return;
-  const c=calcCosts(r);
-  document.getElementById('cb-unit').textContent=fmt(c.unit);
-  document.getElementById('cb-total').textContent=fmt(c.total);
-  const mg=r.precio>0?((r.precio-c.unit)/r.precio*100).toFixed(1)+'%':'—';
-  const cm=document.getElementById('cb-margin'); cm.textContent=mg;
-  cm.className='cb-val '+(r.precio>c.unit?'green':(r.precio===0?'':'red'));
   let tu=0,tp=0;
   const orden=r.orden||1;
   document.getElementById('det-ings').innerHTML=Object.entries(r.ingredients||{}).map(([key,ri])=>{
-    const ing=DB.insumos[ri.code],cpg=ing?insumoCPG(ing):0;
+    const ing=DB.insumos[ri.code],cpg=getFifoCost(ri.code, ri.qty);
     const ct=cpg*ri.qty;        // costo total del ingrediente por lote
-    const cu=ct/orden;          // costo por unidad producida
+    const cu=ct/orden;          // costo por unidad producida (presentación base)
     tu+=cu; tp+=ct;
     const qtyCell=canWrite()
       ?`<input class="editable mono" type="number" value="${ri.qty}" step="0.1" min="0" onchange="updateIngQty('${key}',Number(this.value))">`
@@ -1614,11 +1773,7 @@ function refreshDetail() {
   }).join('');
   document.getElementById('det-tot-u').textContent=fmt(tu);
   document.getElementById('det-tot-p').textContent=fmt(tp);
-  // Rendimiento: peso total fórmula / tamaño envase = unidades por lote
-  const totalPeso=Object.values(r.ingredients||{}).reduce((s,ri)=>s+Number(ri.qty||0),0);
-  const rendimiento=(r.envase&&r.envase>0)?(totalPeso/r.envase):0;
-  const yEl=document.getElementById('cb-yield');
-  if(yEl) yEl.textContent=rendimiento>0?rendimiento.toFixed(2)+' un × '+r.envase+'g':'—';
+  onDetailPresChange();
 }
 
 window.updateRecipeField = async (field,val) => {
@@ -1658,14 +1813,18 @@ window.calcPresPreview = () => {
   if(envase<=0){el.style.display='none';return;}
   const factor=r.envase?envase/r.envase:1;
   const bc=calcCosts(r);
-  const cuBase=bc.unit*factor;
+  const uIn=Number(document.getElementById('pres-unidades')?.value)||0;
+  const uEl=document.getElementById('pres-unidades'); if(uEl) uEl.placeholder=`sugerido: ${fmtN((Number(r.orden)||1)/factor,1)}`;
+  const upl=uIn>0?uIn:(Number(r.orden)||1)/factor;
+  const cuBase=bc.total/upl;
   const envaseCost=envaseCode?getFifoCost(envaseCode,1):0;
   const cuTotal=cuBase+envaseCost;
   const ing=DB.insumos[envaseCode];
   el.style.display='';
   el.innerHTML=`Factor vs. base (${r.envase}g): <strong>×${factor.toFixed(3)}</strong> → Ingredientes: <strong class="accent">${fmt(cuBase)}</strong>`
     +(envaseCode&&ing?` + Envase <em>${escH(ing.name)}</em>: <strong class="accent">${fmt(envaseCost)}</strong>`:'')
-    +` = <strong class="accent">${fmt(cuTotal)}/un</strong>`;
+    +` = <strong class="accent">${fmt(cuTotal)}/un</strong>`
+    +`<br>Unidades por lote: <strong>${fmtN(upl,2)} un</strong> de ${envase}g/ml${uIn>0?'':' (sugerido; ingresa el valor real)'}`;
 };
 window.addPresentacion = async () => {
   if(!CUR_RECIPE_ID){toast('Abre una receta primero',true);return;}
@@ -1677,12 +1836,13 @@ window.addPresentacion = async () => {
   const tipo=(document.getElementById('pres-tipo')||{}).value||'terminado';
   if(!nombre||envase<=0){toast('Ingresa nombre y tamaño',true);return;}
   const pid='P_'+Date.now();
-  const pdata={id:pid,nombre,envase,precio,envaseCode,envaseName,tipo};
+  const unidadesLote=Number(document.getElementById('pres-unidades')?.value)||0;
+  const pdata={id:pid,nombre,envase,precio,envaseCode,envaseName,tipo,unidadesLote};
   await fbSet(`recetas/${CUR_RECIPE_ID}/presentaciones/${pid}`,pdata);
   if(!DB.recetas[CUR_RECIPE_ID].presentaciones) DB.recetas[CUR_RECIPE_ID].presentaciones={};
   DB.recetas[CUR_RECIPE_ID].presentaciones[pid]=pdata;
   closeModal('modal-add-presentacion');
-  ['pres-nombre','pres-envase'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['pres-nombre','pres-envase','pres-unidades'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('pres-precio').value='0';
   const ec=document.getElementById('pres-envase-code');if(ec)ec.value='';
   const pv=document.getElementById('pres-preview');if(pv)pv.style.display='none';
@@ -1697,29 +1857,32 @@ window.deletePresentacion = async pid => {
 window.onProdRecetaChange = () => {
   const recetaId=document.getElementById('prod-receta')?.value;
   const presSel=document.getElementById('prod-presentacion');
-  const infoEl=document.getElementById('prod-costo-info');
   if(!presSel) return;
-  if(!recetaId){presSel.innerHTML='<option value="">Selecciona una receta primero…</option>';if(infoEl)infoEl.style.display='none';return;}
+  if(!recetaId){presSel.innerHTML='<option value="">Selecciona una receta primero…</option>';updateProdInfo();return;}
   const r=DB.recetas[recetaId]; if(!r) return;
-  const bc=calcCosts(r);
-  const pres=Object.values(r.presentaciones||{});
-  const presUnitCost=p=>{
-    const factor=r.envase?p.envase/r.envase:1;
-    return bc.unit*factor+(p.envaseCode?getFifoCost(p.envaseCode,1):0);
-  };
-  presSel.innerHTML=`<option value="">Base — ${r.envase}g/ml (${fmt(bc.unit)}/un)</option>`+
-    pres.map(p=>`<option value="${p.id}">${escH(p.nombre)} — ${p.envase}g/ml (${fmt(presUnitCost(p))}/un${p.envaseName?' + '+escH(p.envaseName):''})</option>`).join('');
-  if(infoEl){infoEl.style.display='';infoEl.textContent=`Costo base: ${fmt(bc.unit)}/un · Selecciona presentación para ajustar el costo`;}
-  presSel.onchange=()=>{
-    if(!infoEl) return;
-    const pid=presSel.value;
-    if(!pid){infoEl.textContent=`Costo: ${fmt(bc.unit)}/un (base ${r.envase}g/ml)`;return;}
-    const p=r.presentaciones?.[pid]; if(!p) return;
-    const factor=r.envase?p.envase/r.envase:1;
-    const cuBase=bc.unit*factor;
-    const envaseCost=p.envaseCode?getFifoCost(p.envaseCode,1):0;
-    infoEl.textContent=`Costo: ${fmt(cuBase+envaseCost)}/un · Ingredientes ${fmt(cuBase)} + Envase ${fmt(envaseCost)} · Factor ×${factor.toFixed(3)}`;
-  };
+  presSel.innerHTML=presList(r).map(p=>{
+    const est=costoPresEstimado(r,p);
+    return `<option value="${p?.id||''}">${escH(presLabel(r,p))} — ${fmt(est.unit)}/un · ${fmtN(est.upl,1)} un/lote${p?.tipo==='semiprocesado'?' · Semiprocesado':''}</option>`;
+  }).join('');
+  updateProdInfo();
+};
+// Resumen de la orden en preparación: unidades esperadas, costo y stock de insumos.
+window.updateProdInfo = () => {
+  const infoEl=document.getElementById('prod-costo-info'); if(!infoEl) return;
+  const recetaId=document.getElementById('prod-receta')?.value;
+  const r=DB.recetas[recetaId]; if(!r){infoEl.style.display='none';return;}
+  const presId=document.getElementById('prod-presentacion')?.value||'';
+  const pres=getPres(r,presId);
+  const lotes=Number(document.getElementById('prod-lotes')?.value)||0;
+  const est=costoPresEstimado(r,pres);
+  const borrador={recetaId, presId, presEnvaseCode:pres?.envaseCode||'', unidadesPorLote:est.upl};
+  const falt=faltantesInsumos(borrador, lotes);
+  infoEl.style.display='';
+  infoEl.innerHTML=`Unidades esperadas: <strong>${fmtN(est.upl*lotes,1)} un</strong> de ${presEnv(r,pres)}g/ml (${fmtN(est.upl,2)} por lote)`
+    +`<br>Costo estimado: <strong class="accent">${fmt(est.unit)}/un</strong>`+(est.env>0?` · ingredientes ${fmt(est.ing)} + envase ${fmt(est.env)}`:'')
+    +(falt.length
+      ?`<div style="margin-top:6px;color:var(--red)">⚠ Stock insuficiente para ${fmtN(lotes,2)} lote(s): `+falt.map(f=>`${escH(f.name)} (faltan ${fmtN(f.falta,1)})`).join(', ')+`. Puedes crear la orden, pero registra las compras antes de confirmarla.</div>`
+      :`<div style="margin-top:6px;color:var(--green)">✓ Hay insumos suficientes</div>`);
 };
 window.deleteCurrentRecipe = async () => {
   if(!CUR_RECIPE_ID||!confirm('¿Eliminar esta receta?')) return;
@@ -1739,6 +1902,17 @@ window.duplicateRecipe = async id => {
   toast('✓ Receta duplicada — renómbrala y ajusta lo necesario');
 };
 window.duplicateCurrentRecipe = async () => { if(CUR_RECIPE_ID) duplicateRecipe(CUR_RECIPE_ID); };
+window.updatePresField = async (pid,field,val) => {
+  if(!CUR_RECIPE_ID) return;
+  await fbUpdate(`recetas/${CUR_RECIPE_ID}/presentaciones/${pid}`,{[field]:val});
+  const pr=DB.recetas[CUR_RECIPE_ID]?.presentaciones?.[pid]; if(pr) pr[field]=val;
+  renderRecipeDetail(); renderDashboard(); renderPricing();
+};
+window.updatePresPrecio = async (rid,pid,val) => {
+  await fbUpdate(`recetas/${rid}/presentaciones/${pid}`,{precio:val});
+  if(DB.recetas[rid]?.presentaciones?.[pid]) DB.recetas[rid].presentaciones[pid].precio=val;
+  renderDashboard(); renderPricing();
+};
 window.updateRecipePrecio = async (id,val) => {
   await fbUpdate(`recetas/${id}`,{precio:val});
   if(DB.recetas[id]) DB.recetas[id].precio=val;
@@ -1760,7 +1934,7 @@ function renderInsumosTable() {
   const actBtns=code=>`<div style="display:flex;gap:4px;"><button class="icon-btn" onclick="openIngHistory('${code}')" title="Historial de compras">📋</button>${canWrite()?`<button class="icon-btn" onclick="openEditInsumo('${code}')" title="Editar">✏</button><button class="icon-btn danger" onclick="deleteInsumo('${code}')" title="Eliminar">✕</button>`:''}</div>`;
   document.getElementById('insumos-table').innerHTML=ings.map(i=>{
     const cpg=insumoCPG(i), stock=getStockInsumo(i.code);
-    return `<tr><td class="mono" style="color:var(--text-dim)">${i.code}</td><td>${escH(i.name)}</td><td>${catTag(i.cat)}</td><td class="muted">${i.prov||''}</td><td class="muted">${i.desc||''}</td><td class="accent mono">${fmt(i.cmaster)}</td><td class="mono">${i.um}</td><td class="accent mono">${fmtG(cpg)}</td><td>${stock>0?`<span class="inv-badge inv-ok">${stock.toFixed(0)}</span>`:'<span class="inv-badge inv-zero">0</span>'}</td><td>${actBtns(i.code)}</td></tr>`;
+    return `<tr><td class="mono" style="color:var(--text-dim)">${i.code}</td><td>${escH(i.name)}</td><td>${catTag(i.cat)}</td><td class="muted">${i.prov||''}</td><td class="muted">${i.desc||''}</td><td class="accent mono">${fmt(i.cmaster)}</td><td class="mono">${i.um}</td><td class="accent mono">${fmtG(cpg)}</td><td>${stock<0?`<span class="inv-badge" style="background:rgba(200,80,70,.15);color:var(--red)">${fmtN(stock)}</span>`:stock>0?`<span class="inv-badge inv-ok">${fmtN(stock)}</span>`:'<span class="inv-badge inv-zero">0</span>'}</td><td>${actBtns(i.code)}</td></tr>`;
   }).join('');
 }
 
@@ -1786,6 +1960,8 @@ window.openEditInsumo = code => {
   document.getElementById('ei-um').value    = i.um    ?? '';
   document.getElementById('ei-desc').value  = i.desc  || '';
   document.getElementById('ei-pais').value  = i.pais  || 'Peru';
+  document.getElementById('ei-stockmin').value = i.stockMin || '';
+  document.getElementById('ei-stockmin').placeholder = `auto: ${fmtN(stockMinInsumo(code)||0,1)}`;
   calcEditCPG();
   openModal('modal-edit-ing');
 };
@@ -1807,6 +1983,7 @@ window.saveEditInsumo = async () => {
     um:      Number(document.getElementById('ei-um').value) || 0,
     desc:    document.getElementById('ei-desc').value,
     pais:    document.getElementById('ei-pais').value || 'Peru',
+    stockMin: Number(document.getElementById('ei-stockmin').value) || 0,
   };
   await fbSet(`insumos/${code}`, data);
   DB.insumos[code] = data;
@@ -1817,59 +1994,38 @@ window.saveEditInsumo = async () => {
 window.openIngHistory = code => {
   const ing = DB.insumos[code]; if(!ing) return;
   document.getElementById('inh-title').textContent = `${code} — ${ing.name}`;
-
-  // Purchases sorted oldest → newest
-  const purs = Object.values(DB.compras)
-    .filter(c => c.ingCode === code && Number(c.um||0) > 0)
-    .sort((a,b) => ((a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:(a.id||'').localeCompare(b.id||'')));
-
-  // Total consumed by confirmed productions in chronological order
-  let consumed = 0;
-  Object.values(DB.produccion)
-    .filter(p => p.estado === 'completado')
-    .sort((a,b) => ((a.fechaConfirmacion||a.fecha||'')<(b.fechaConfirmacion||b.fecha||'')?-1:1))
-    .forEach(p => {
-      const rec = DB.recetas[p.recetaId]; if(!rec) return;
-      Object.values(rec.ingredients||{}).forEach(ri => {
-        if(ri.code === code) consumed += ri.qty * Number(p.actualLotes||p.lotes);
-      });
-    });
-
-  const totalComprado = purs.reduce((s,c)=>s+Number(c.um||0),0);
-  const stockDisp = Math.max(0, totalComprado - consumed);
+  // Entradas (compras + semiprocesados producidos) de la más antigua a la más nueva
+  const ent = entradasInsumo(code);
+  const consumed = consumoInsumo(code);
+  const totalEntradas = ent.reduce((s,e)=>s+e.qty,0);
+  const stock = totalEntradas - consumed;
 
   document.getElementById('inh-summary').innerHTML = `
-    <span>📦 Total comprado: <strong>${totalComprado.toFixed(0)} g</strong></span>
-    <span>🏭 Total consumido: <strong>${consumed.toFixed(0)} g</strong></span>
-    <span>✅ Stock disponible: <strong>${stockDisp.toFixed(0)} g</strong></span>
+    <span>📦 Total ingresado: <strong>${fmtN(totalEntradas)} g</strong></span>
+    <span>🏭 Total consumido: <strong>${fmtN(consumed)} g</strong></span>
+    <span>✅ Stock disponible: <strong style="${stock<0?'color:var(--red)':''}">${fmtN(stock)} g</strong></span>
     <span>💰 Costo FIFO actual: <strong>${fmtG(getFifoCost(code, 1))} /g</strong></span>`;
 
-  // Walk FIFO to compute per-row status
   let skip = consumed;
-  const rows = purs.map(pur => {
-    const purQty = Number(pur.um||0);
-    const cpg    = Number(pur.costPerG||0);
+  const rows = ent.map(e => {
     let estado, disponible;
-    if(skip >= purQty) {
+    if(skip >= e.qty) {
       estado = '<span style="color:var(--text-dim)">Consumido</span>';
-      disponible = 0; skip -= purQty;
+      disponible = 0; skip -= e.qty;
     } else {
-      const avail = purQty - skip;
-      if(skip > 0) {
-        estado = `<span style="color:var(--yellow)">Parcial (${skip.toFixed(0)}g usado)</span>`;
-      } else {
-        estado = '<span style="color:var(--green)">Disponible</span>';
-      }
-      disponible = avail; skip = 0;
+      estado = skip > 0
+        ? `<span style="color:var(--yellow)">Parcial (${fmtN(skip)}g usado)</span>`
+        : '<span style="color:var(--green)">Disponible</span>';
+      disponible = e.qty - skip; skip = 0;
     }
     return `<tr>
-      <td class="mono muted">${pur.date||'—'}</td>
-      <td class="muted">${escH(pur.prov||'—')}</td>
-      <td class="mono">${purQty.toFixed(0)}</td>
-      <td class="accent mono">${fmtG(cpg)}</td>
-      <td class="accent mono">${fmt(pur.cmaster||0)}</td>
+      <td class="mono muted">${e.fecha||'—'}</td>
+      <td class="muted">${escH(e.prov||'—')}</td>
+      <td class="mono">${fmtN(e.qty)}</td>
+      <td class="accent mono">${fmtG(e.costo)}</td>
+      <td class="accent mono">${fmt(e.monto)}</td>
       <td>${estado}</td>
-      <td class="mono ${disponible>0?'':'muted'}">${disponible>0?disponible.toFixed(0):'—'}</td>
+      <td class="mono ${disponible>0?'':'muted'}">${disponible>0?fmtN(disponible):'—'}</td>
     </tr>`;
   });
 
@@ -1891,85 +2047,147 @@ function renderProduccion() {
   const delBtn=canWrite()?id=>`<button class="icon-btn danger" onclick="deleteProd('${id}')">✕</button>`:()=>'';
   const confirmBtn=canWrite()?p=>p.estado!=='completado'?`<button class="btn btn-green btn-sm" onclick="openConfirmProd('${p.id}')">✓ Confirmar</button>`:''
     :()=>'';
-  document.getElementById('prod-table').innerHTML=all.map(p=>`
-    <tr>
+  document.getElementById('prod-table').innerHTML=all.map(p=>{
+    const done=p.estado==='completado', semi=prodEsSemi(p);
+    const esp=prodUPL(p)*(done?prodLotes(p):Number(p.lotes||0));
+    const espTxt=semi?fmtN(esp*Number(p.presEnvase||0))+' g':fmtN(esp,1);
+    let realTxt='<span class="muted">—</span>';
+    if(done){
+      const real=semi?prodGramosReales(p):prodUnidadesReales(p), e=semi?esp*Number(p.presEnvase||0):esp;
+      const dif=e>0?(real-e)/e*100:0;
+      realTxt=`<span class="accent">${semi?fmtN(real)+' g':fmtN(real,1)}</span>`+(Math.abs(dif)>=0.05?` <span style="font-size:10px;color:${dif<0?'var(--red)':'var(--green)'}">${dif>0?'+':''}${dif.toFixed(1)}%</span>`:'');
+    }
+    const cu=done?prodCostoUnitReal(p):Number(p.costUnit||0);
+    const costTxt=(semi&&done)?`${fmt(prodGramosReales(p)>0?prodCostoLote(p)/prodGramosReales(p)*1000:0)}/kg`:cu?`${fmt(cu)}`+(done&&p.costUnit&&Math.abs(p.costUnit-cu)>0.005?` <span class="muted" style="font-size:10px">(est. ${fmt(p.costUnit)})</span>`:(done?'':' <span class="muted" style="font-size:10px">est.</span>')):'—';
+    return `<tr>
       <td class="mono muted">${p.fecha||'—'}</td>
       <td><strong>${escH(p.recetaNombre||'—')}</strong></td>
-      <td class="muted" style="font-size:11px">${escH(p.presNombre||`Base`)}</td>
-      <td><span class="tag ${p.tipo==='semiprocesado'?'tag-add':'tag-other'}">${p.tipo==='semiprocesado'?'Semiprocesado':'Normal'}</span></td>
-      <td class="mono">${p.lotes}</td>
-      <td class="mono ${p.actualLotes?'accent':'muted'}">${p.actualLotes||'—'}</td>
-      <td class="accent mono">${p.costFifoUnit?fmt(p.costFifoUnit)+(p.costUnit&&p.costUnit!==p.costFifoUnit?` <span class="muted" style="font-size:10px">(est. ${fmt(p.costUnit)})</span>`:''):p.costUnit?fmt(p.costUnit):'—'}</td>
+      <td class="muted" style="font-size:11px">${escH(p.presNombre||'Base')}</td>
+      <td><span class="tag ${semi?'tag-add':'tag-other'}">${semi?'Semiprocesado':'Normal'}</span></td>
+      <td class="mono">${done&&Number(p.actualLotes)!==Number(p.lotes)?`${fmtN(prodLotes(p),2)} <span class="muted" style="font-size:10px">/ ${p.lotes}</span>`:p.lotes}</td>
+      <td class="mono muted">${espTxt}</td>
+      <td class="mono">${realTxt}</td>
+      <td class="accent mono">${costTxt}</td>
       <td class="muted">${escH(p.operario||'—')}</td>
-      <td>${p.estado==='completado'?'<span class="est-badge est-completado">✓ Confirmado</span>':estBadge(p.estado)}</td>
+      <td>${done?'<span class="est-badge est-completado">✓ Confirmado</span>':estBadge(p.estado)}</td>
       <td style="display:flex;gap:4px;align-items:center;">${confirmBtn(p)} ${delBtn(p.id)}</td>
-    </tr>
-  `).join()||'<tr><td colspan="9" style="text-align:center;color:var(--text-dim);padding:28px">Sin órdenes de producción. Crea la primera.</td></tr>';
+    </tr>`;
+  }).join('')||'<tr><td colspan="11" style="text-align:center;color:var(--text-dim);padding:28px">Sin órdenes de producción. Crea la primera.</td></tr>';
 }
 
 window.deleteProd = async id => {
-  if(!confirm('¿Eliminar esta orden?')) return;
+  const p=DB.produccion[id];
+  const msg=p?.estado==='completado'
+    ?'Esta orden ya está confirmada. Si la eliminas, sus insumos vuelven al stock y sus unidades salen del inventario. ¿Eliminar?'
+    :'¿Eliminar esta orden?';
+  if(!confirm(msg)) return;
   await fbRemove(`produccion/${id}`);
   delete DB.produccion[id];
   renderProduccion(); renderDashboard(); toast('Orden eliminada');
 };
 
+// Costo del lote real con FIFO (antes de marcar la orden como completada).
+function costoLoteConfirm(p, lotes, unidades) {
+  const req=consumoDeProd({...p, unidadesPorLote:prodUPL(p)}, lotes);
+  // El envase se consume por unidad real obtenida, no por la esperada.
+  if(p.presEnvaseCode) req[p.presEnvaseCode]=(req[p.presEnvaseCode]||0)-lotes*prodUPL(p)+unidades;
+  let total=0;
+  Object.entries(req).forEach(([code,q])=>{ if(q>0) total+=getFifoCost(code,q)*q; });
+  return {total, consumo:req};
+}
+
 window.openConfirmProd = id => {
   CUR_CONFIRM_PROD_ID=id;
   const p=DB.produccion[id]; if(!p) return;
-  const tipoLabel=p.tipo==='semiprocesado'?'Semiprocesado — se agregará a Insumos':'Normal — se agregará a Inventario de Productos';
+  const semi=prodEsSemi(p);
+  const tipoLabel=semi?'Semiprocesado — se agregará a Insumos (en gramos)':'Producto terminado — se agregará al Inventario (en unidades)';
   document.getElementById('confirm-prod-info').innerHTML=
-    `<strong>${escH(p.recetaNombre||'—')}</strong><br>
-     Lotes planeados: <strong>${p.lotes}</strong> &nbsp;·&nbsp; Tipo: <strong>${tipoLabel}</strong>`;
+    `<strong>${escH(p.recetaNombre||'—')}</strong> · ${escH(p.presNombre||'Base')}<br>
+     Lotes planeados: <strong>${p.lotes}</strong> &nbsp;·&nbsp; ${tipoLabel}`;
   document.getElementById('confirm-prod-lotes').value=p.lotes;
+  document.getElementById('confirm-prod-unidades-lbl').textContent=semi?'Cantidad real obtenida (g)':'Unidades reales obtenidas';
   document.getElementById('confirm-prod-notas').value='';
+  onConfirmLotesChange();
   openModal('modal-confirm-prod');
+};
+// Al cambiar los lotes, se propone la cantidad esperada (el usuario la corrige).
+window.onConfirmLotesChange = () => {
+  const p=DB.produccion[CUR_CONFIRM_PROD_ID]; if(!p) return;
+  const lotes=Number(document.getElementById('confirm-prod-lotes').value)||0;
+  const esp=lotes*prodUPL(p)*(prodEsSemi(p)?Number(p.presEnvase||0):1);
+  document.getElementById('confirm-prod-unidades').value=prodEsSemi(p)?Math.round(esp):Math.round(esp*100)/100;
+  calcConfirmProd();
+};
+window.calcConfirmProd = () => {
+  const p=DB.produccion[CUR_CONFIRM_PROD_ID]; if(!p) return;
+  const semi=prodEsSemi(p);
+  const lotes=Number(document.getElementById('confirm-prod-lotes').value)||0;
+  const real=Number(document.getElementById('confirm-prod-unidades').value)||0;
+  const env=Number(p.presEnvase||0);
+  const unidades=semi?(env>0?real/env:0):real;
+  const espU=lotes*prodUPL(p), esp=semi?espU*env:espU;
+  const {total}=costoLoteConfirm(p,lotes,unidades);
+  const r=DB.recetas[p.recetaId], pres=getPres(r,p.presId);
+  const precio=semi?0:presPrecio(r,pres);
+  const uLbl=semi?'g':'un';
+  const cuReal=real>0?total/real:0, cuEsp=esp>0?costoLoteConfirm(p,lotes,espU).total/esp:0;
+  const dif=esp>0?(real-esp)/esp*100:0;
+  const col=v=>v<0?'var(--red)':'var(--green)';
+  document.getElementById('confirm-prod-calc').innerHTML=
+    `Esperado: <strong>${fmtN(esp,semi?0:2)} ${uLbl}</strong> · Real: <strong>${fmtN(real,semi?0:2)} ${uLbl}</strong>`
+    +(esp>0&&real>0?` <span style="color:${col(dif)}">(${dif>0?'+':''}${dif.toFixed(1)}%)</span>`:'')
+    +`<br>Costo total del lote: <strong>${fmt(total)}</strong>`
+    +`<br>Costo por ${semi?'gramo':'unidad'}: presupuestado <strong>${semi?fmtG(cuEsp):fmt(cuEsp)}</strong> → real <strong class="accent">${real>0?(semi?fmtG(cuReal):fmt(cuReal)):'—'}</strong>`
+    +(precio>0&&real>0?`<br>Precio ${fmt(precio)} → utilidad <strong style="color:${col(precio-cuReal)}">${fmt(precio-cuReal)}/un</strong> · margen <strong style="color:${col(precio-cuReal)}">${((precio-cuReal)/precio*100).toFixed(1)}%</strong>`
+      +` <span class="muted">(presupuestado ${((precio-cuEsp)/precio*100).toFixed(1)}%)</span>`:'');
+  // Validación de stock de insumos
+  const falt=faltantesInsumos({...p, unidadesPorLote:prodUPL(p)}, lotes);
+  const sEl=document.getElementById('confirm-prod-stock');
+  if(falt.length){
+    sEl.style.display='';
+    sEl.innerHTML=`<strong style="color:var(--red)">⚠ No hay insumos suficientes:</strong><br>`
+      +falt.map(f=>`${escH(f.name)}: necesitas ${fmtN(f.req,1)}, hay ${fmtN(Math.max(0,f.stock),1)} (faltan ${fmtN(f.falta,1)})`).join('<br>')
+      +`<br><label style="display:flex;gap:6px;align-items:center;margin-top:8px;cursor:pointer;color:var(--text);text-transform:none;letter-spacing:normal;font-size:11px;"><input type="checkbox" id="confirm-prod-forzar"> Confirmar de todos modos (el stock quedará negativo hasta registrar las compras)</label>`;
+  } else { sEl.style.display='none'; sEl.innerHTML=''; }
 };
 
 window.submitConfirmProd = async () => {
   if(!CUR_CONFIRM_PROD_ID) return;
-  const p=DB.produccion[CUR_CONFIRM_PROD_ID]; if(!p) return;
+  const id=CUR_CONFIRM_PROD_ID;
+  const p=DB.produccion[id]; if(!p) return;
+  const semi=prodEsSemi(p);
   const actualLotes=Number(document.getElementById('confirm-prod-lotes').value)||0;
-  if(actualLotes<=0){toast('Ingresa la cantidad real producida',true);return;}
+  const realInput=Number(document.getElementById('confirm-prod-unidades').value)||0;
+  if(actualLotes<=0){toast('Ingresa los lotes producidos',true);return;}
+  if(realInput<=0){toast(semi?'Ingresa los gramos reales obtenidos':'Ingresa las unidades reales obtenidas',true);return;}
+  const upl=prodUPL(p);
+  const falt=faltantesInsumos({...p, unidadesPorLote:upl}, actualLotes);
+  if(falt.length && !document.getElementById('confirm-prod-forzar')?.checked){
+    toast('Faltan insumos. Registra las compras o marca "Confirmar de todos modos".',true);return;
+  }
   const notas=document.getElementById('confirm-prod-notas').value;
   const fechaConfirmacion=new Date().toISOString();
+  const env=Number(p.presEnvase||0);
+  const unidadesReales=semi?(env>0?realInput/env:0):realInput;
+  const gramosReales=semi?realInput:null;
+  // Costo FIFO calculado ANTES de marcarla completada (para no contarla como ya consumida).
+  const {total:costoLoteReal, consumo}=costoLoteConfirm(p, actualLotes, unidadesReales);
+  const costoUnitReal=unidadesReales>0?costoLoteReal/unidadesReales:0;
+  const upd={estado:'completado', actualLotes, notas:notas||p.notas||'', fechaConfirmacion,
+    unidadesPorLote:upl, unidadesEsperadas:upl*actualLotes, unidadesReales, gramosReales,
+    costoLoteReal, costoUnitReal,
+    consumoLista:Object.entries(consumo).map(([code,qty])=>({code,qty})),
+    costFifoLote:costoLoteReal, costFifoUnit:costoUnitReal};
+  await fbUpdate(`produccion/${id}`,upd);
+  DB.produccion[id]={...p,...upd};
 
-  // Calculate FIFO cost NOW — before marking as completado so this batch isn't
-  // counted as already consumed when getFifoCost walks confirmed productions.
-  const receta=DB.recetas[p.recetaId];
-  let costFifoLote=0;
-  if(receta) {
-    Object.values(receta.ingredients||{}).forEach(ri => {
-      const qtyTotal=ri.qty*actualLotes;
-      costFifoLote += getFifoCost(ri.code, qtyTotal) * qtyTotal;
-    });
-    // Add packaging cost: 1 envase unit per product unit × total units produced
-    if(p.presEnvaseCode) {
-      const totalUnits=actualLotes*(receta.orden||1);
-      costFifoLote += getFifoCost(p.presEnvaseCode, totalUnits) * totalUnits;
-    }
-  }
-  const costFifoUnit = actualLotes>0 ? costFifoLote/actualLotes : 0;
-
-  await fbUpdate(`produccion/${CUR_CONFIRM_PROD_ID}`,{
-    estado:'completado', actualLotes, notas:notas||p.notas||'',
-    fechaConfirmacion, costFifoUnit, costFifoLote
-  });
-  DB.produccion[CUR_CONFIRM_PROD_ID]={...p,estado:'completado',actualLotes,
-    notas:notas||p.notas||'',fechaConfirmacion,costFifoUnit,costFifoLote};
-
-  // Determinar tipo desde la presentación seleccionada (si existe), sino desde el campo de producción
-  const presParaTipo=receta?.presentaciones?.[p.presId||''];
-  const tipoFinal=presParaTipo?.tipo||p.tipo||'normal';
-
-  // Si es semiprocesado: crear/actualizar insumo con el costo FIFO real
-  if(tipoFinal==='semiprocesado') {
-    const semiCode='SEMI_'+p.recetaId;
-    const semiIng=DB.insumos[semiCode];
-    const prevUm=semiIng?Number(semiIng.um||0):0;
-    const newUm=prevUm+actualLotes;
-    const semiData={code:semiCode,name:p.recetaNombre,cat:'Semiprocesado',prov:'PROCADE',
-      cmaster:costFifoUnit*newUm,um:newUm,desc:'Lotes producidos',pais:'Peru'};
+  // Semiprocesado: el insumo SEMI_ se maneja en gramos; su stock y costo FIFO
+  // salen de las producciones confirmadas (ver entradasInsumo).
+  if(semi) {
+    const semiCode=semiCodeDe(p.recetaId);
+    const cpg=gramosReales>0?costoLoteReal/gramosReales:0;
+    const semiData={...(DB.insumos[semiCode]||{}), code:semiCode, name:p.recetaNombre, cat:'Semiprocesado', prov:'PROCADE',
+      cmaster:Math.round(cpg*1000*10000)/10000, um:1000, desc:'Gramos', pais:'Peru'};
     await fbSet(`insumos/${semiCode}`,semiData);
     DB.insumos[semiCode]=semiData;
   }
@@ -2005,7 +2223,7 @@ function renderCompras() {
       <td class="mono">${fmtG(c.costPerG||0)}/g</td>
       <td>${delBtn(c.id)}</td>
     </tr>
-  `).join()||'<tr><td colspan="10" style="text-align:center;color:var(--text-dim);padding:28px">Sin compras registradas.</td></tr>';
+  `).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text-dim);padding:28px">Sin compras registradas.</td></tr>';
 }
 
 window.deleteCompra = async id => {
@@ -2020,16 +2238,18 @@ window.deleteCompra = async id => {
 // ════════════════════════════════════════════════════════
 function renderVentas() {
   const all=Object.values(DB.ventas).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  const mes=new Date().toISOString().slice(0,7);
-  const totalIng=all.reduce((s,v)=>s+Number(v.total||0),0);
-  const mesCnt=all.filter(v=>v.fecha&&v.fecha.startsWith(mes)).length;
+  const mes=mesLocal();
+  const activas=all.filter(v=>v.estado!=='cancelado');
+  const totalIng=activas.reduce((s,v)=>s+Number(v.total||0),0);
+  const mesCnt=activas.filter(v=>fechaLocal(v.fecha).startsWith(mes)).length;
   document.getElementById('ven-st-total').textContent=all.length;
   document.getElementById('ven-st-ingresos').textContent=fmt(totalIng);
   document.getElementById('ven-st-mes').textContent=mesCnt;
   const delBtn=canWrite()?id=>`<button class="icon-btn danger" onclick="deleteVenta('${id}')">✕</button>`:()=>'';
-  document.getElementById('ventas-table').innerHTML=all.map(v=>`
-    <tr><td class="mono muted">${v.fecha||'—'}</td><td><strong>${escH(v.producto||'—')}</strong></td><td class="mono">${v.qty}</td><td class="mono">${fmt(v.precioUnit)}</td><td class="accent mono">${fmt(v.total)}</td><td class="muted">${escH(v.cliente||'—')}</td><td>${estBadge(v.estado)}</td><td>${delBtn(v.id)}</td></tr>
-  `).join()||'<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:28px">Sin ventas registradas.</td></tr>';
+  document.getElementById('ventas-table').innerHTML=all.map(v=>{
+    const c=ventaCosto(v), g=Number(v.total||0)-c.total, canc=v.estado==='cancelado';
+    return `<tr><td class="mono muted">${v.fecha||'—'}</td><td><strong>${ventaLabel(v)}</strong></td><td class="mono">${fmtN(v.qty,2)}</td><td class="mono">${fmt(v.precioUnit)}</td><td class="accent mono">${fmt(v.total)}</td><td class="mono muted">${canc?'—':fmt(c.total)+(c.estimado?'*':'')}</td><td class="mono ${canc?'muted':(g<0?'red':'green')}">${canc?'—':fmt(g)}</td><td class="muted">${escH(v.cliente||'—')}</td><td>${estBadge(v.estado)}</td><td>${delBtn(v.id)}</td></tr>`;
+  }).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text-dim);padding:28px">Sin ventas registradas.</td></tr>';
 }
 
 window.deleteVenta = async id => {
@@ -2047,35 +2267,43 @@ function renderInvInsumos() {
   const insumos=Object.values(DB.insumos);
   if(!insumos.length){el.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:28px">Sin insumos. Registra compras para ver el inventario.</td></tr>';return;}
   el.innerHTML=insumos.map(i=>{
-    const stock=getStockInsumo(i.code);
-    const compras=Object.values(DB.compras).filter(c=>c.ingCode===i.code);
-    const lastC=compras.sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
-    const stockBadge=stock>0?`<span class="inv-badge inv-ok">${stock.toFixed(1)}</span>`:`<span class="inv-badge inv-zero">0</span>`;
+    const stock=getStockInsumo(i.code), min=stockMinInsumo(i.code);
+    const ent=entradasInsumo(i.code);
+    const last=ent[ent.length-1];
+    const stockBadge=stock<0?`<span class="inv-badge" style="background:rgba(200,80,70,.15);color:var(--red)">${fmtN(stock,1)}</span>`
+      :stock>0?`<span class="inv-badge ${min>0&&stock<min?'':'inv-ok'}" ${min>0&&stock<min?'style="background:rgba(212,168,75,.15);color:var(--yellow)" title="Bajo el mínimo ('+fmtN(min,1)+')"':''}>${fmtN(stock,1)}</span>`
+      :`<span class="inv-badge inv-zero">0</span>`;
     return `<tr>
       <td><strong>${escH(i.name)}</strong><br><span style="font-size:9px;color:var(--text-dim)">${i.code}</span></td>
       <td>${catTag(i.cat)}</td>
       <td>${stockBadge}</td>
-      <td class="muted mono">${lastC?lastC.date:'—'}</td>
-      <td class="mono">${lastC?fmt(lastC.cmaster||lastC.pricePaid||0):'—'}</td>
-      <td class="accent mono">${fmtG(insumoCPG(i))}/g</td>
-      <td class="mono">${compras.length}</td>
+      <td class="muted mono">${last?last.fecha:'—'}</td>
+      <td class="mono">${last?fmt(last.monto):'—'}</td>
+      <td class="accent mono">${fmtG(getFifoCost(i.code,1))}/g</td>
+      <td class="mono">${ent.length}</td>
     </tr>`;
   }).join('');
 }
 
 function renderInvProductos() {
   const el=document.getElementById('inv-prod-table'); if(!el) return;
-  const recetas=Object.values(DB.recetas).filter(r=>r.cat!=='Semiprocesado');
-  if(!recetas.length){el.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:28px">Sin productos. Crea recetas y confirma producciones.</td></tr>';return;}
-  el.innerHTML=recetas.map(r=>{
-    const stock=getStockProducto(r.id);
-    const prods=Object.values(DB.produccion).filter(p=>p.recetaId===r.id&&p.estado==='completado'&&p.tipo!=='semiprocesado');
-    const lastP=prods.sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''))[0];
-    const stockBadge=stock>0?`<span class="inv-badge inv-ok">${stock} lotes</span>`:`<span class="inv-badge inv-zero">0</span>`;
+  const filas=[];
+  Object.values(DB.recetas).filter(r=>r.cat!=='Semiprocesado').forEach(r=>presList(r).forEach(pres=>{
+    if(presTipo(pres)==='semiprocesado') return;
+    const key=prodKey(r.id,pres?.id);
+    const prods=prodsCompletadas().filter(p=>!prodEsSemi(p)&&prodKey(p.recetaId,p.presId)===key);
+    filas.push({r,pres,key,prods,stock:getStockProducto(key)});
+  }));
+  if(!filas.length){el.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:28px">Sin productos. Crea recetas y confirma producciones.</td></tr>';return;}
+  el.innerHTML=filas.map(({r,pres,key,prods,stock})=>{
+    const lastP=prods[prods.length-1];
+    const real=ultimoCostoReal(key);
+    const stockBadge=stock<0?`<span class="inv-badge" style="background:rgba(200,80,70,.15);color:var(--red)">${fmtN(stock,1)} un</span>`
+      :stock>0?`<span class="inv-badge inv-ok">${fmtN(stock,1)} un</span>`:`<span class="inv-badge inv-zero">0</span>`;
     return `<tr>
-      <td><strong>${escH(r.name)}</strong></td>
+      <td><strong>${escH(r.name)}</strong><br><span class="muted" style="font-size:10px">${escH(presLabel(r,pres))}${real!=null?' · costo real '+fmt(real)+'/un':''}</span></td>
       <td>${stockBadge}</td>
-      <td class="muted mono">${lastP?lastP.fecha:'—'}</td>
+      <td class="muted mono">${lastP?fechaLocal(lastP.fechaConfirmacion)||lastP.fecha:'—'}</td>
       <td class="mono">${prods.length}</td>
     </tr>`;
   }).join('');
@@ -2266,13 +2494,14 @@ window.submitCompra = async () => {
   const cat=document.getElementById('pur-cat').value;
   const prov=document.getElementById('pur-prov').value;
   const desc=document.getElementById('pur-desc').value;
-  const date=document.getElementById('pur-date').value||new Date().toISOString().split('T')[0];
+  const date=document.getElementById('pur-date').value||hoyLocal();
   const costPerG=um>0?cmaster/um:0;
   const entry={id:'',ingCode:code,ingName:name,ingCat:cat,prov,desc,cmaster,um,costPerG,date,savedBy:CUR?.name||''};
   const newRef=await push(ref(db,'compras'),entry);
   entry.id=newRef.key; DB.compras[newRef.key]=entry;
+  await fbUpdate(`compras/${newRef.key}`,{id:newRef.key});
   // Crear o actualizar el insumo con los datos de la compra
-  const ingData={code,name,cat,prov,cmaster,um,desc,pais:DB.insumos[code]?.pais||'Peru'};
+  const ingData={...(DB.insumos[code]||{}),code,name,cat,prov,cmaster,um,desc,pais:DB.insumos[code]?.pais||'Peru'};
   await fbSet(`insumos/${code}`,ingData);
   DB.insumos[code]=ingData;
   closeModal('modal-new-compra'); PUR_CODE=null;
@@ -2292,19 +2521,20 @@ window.submitProduccion = async () => {
   const receta=DB.recetas[recetaId];
   const tipo=document.getElementById('prod-tipo')?.value||'normal';
   const presId=document.getElementById('prod-presentacion')?.value||'';
-  const pres=presId&&receta?.presentaciones?.[presId]?receta.presentaciones[presId]:null;
+  const pres=getPres(receta,presId);
   const presNombre=pres?pres.nombre:`Base (${receta?.envase||'?'}g/ml)`;
-  const presEnvase=pres?pres.envase:(receta?.envase||0);
+  const presEnvase=presEnv(receta,pres);
   const presEnvaseCode=pres?.envaseCode||'';
   const presEnvaseName=pres?.envaseName||'';
   const tipoFinal=pres?.tipo||tipo;
-  const bc=receta?calcCosts(receta):{unit:0};
-  const factor=(receta?.envase&&presEnvase)?presEnvase/receta.envase:1;
-  const envaseCostUnit=presEnvaseCode?getFifoCost(presEnvaseCode,1):0;
-  const costUnit=bc.unit*factor+envaseCostUnit;
-  const entry={id:'',recetaId,recetaNombre:receta?receta.name:recetaId,lotes:Number(document.getElementById('prod-lotes').value)||1,fecha:document.getElementById('prod-fecha').value||new Date().toISOString().split('T')[0],operario:document.getElementById('prod-operario').value,tipo:tipoFinal,presId:presId||'',estado:'pendiente',actualLotes:null,presNombre,presEnvase,presEnvaseCode,presEnvaseName,costUnit,notas:document.getElementById('prod-notas').value,savedBy:CUR?.name||''};
+  const est=costoPresEstimado(receta,pres);
+  const lotes=Number(document.getElementById('prod-lotes').value)||1;
+  const entry={id:'',recetaId,recetaNombre:receta?receta.name:recetaId,lotes,fecha:document.getElementById('prod-fecha').value||hoyLocal(),operario:document.getElementById('prod-operario').value,tipo:tipoFinal,presId:presId||'',estado:'pendiente',actualLotes:null,presNombre,presEnvase,presEnvaseCode,presEnvaseName,
+    costUnit:est.unit, unidadesPorLote:est.upl, unidadesEsperadas:est.upl*lotes,
+    notas:document.getElementById('prod-notas').value,savedBy:CUR?.name||''};
   const newRef=await push(ref(db,'produccion'),entry);
   entry.id=newRef.key; DB.produccion[newRef.key]=entry;
+  await fbUpdate(`produccion/${newRef.key}`,{id:newRef.key});
   closeModal('modal-new-prod');
   ['prod-operario','prod-notas'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
   const lEl=document.getElementById('prod-lotes'); if(lEl) lEl.value='1';
@@ -2315,32 +2545,48 @@ window.submitProduccion = async () => {
 window.calcVentaTotal = () => {
   const qty=Number(document.getElementById('ven-qty').value)||0, precio=Number(document.getElementById('ven-precio').value)||0;
   const el=document.getElementById('ven-total'); if(el) el.value=fmt(qty*precio);
+  const info=document.getElementById('ven-info'); if(!info) return;
+  const key=document.getElementById('ven-receta-id')?.value;
+  if(!key||!(qty>0)){info.style.display='none';return;}
+  const stock=getStockProducto(key), cu=costoVentaFifo(key,qty), gan=(precio-cu)*qty;
+  info.style.display='';
+  info.innerHTML=`Stock disponible: <strong style="${qty>stock?'color:var(--red)':''}">${fmtN(stock,1)} un</strong>`
+    +`<br>Costo real (FIFO de lo producido): <strong>${fmt(cu)}/un</strong> → ${fmt(cu*qty)}`
+    +(precio>0?`<br>Ganancia: <strong style="color:${gan<0?'var(--red)':'var(--green)'}">${fmt(gan)}</strong> · margen ${((precio-cu)/precio*100).toFixed(1)}%`:'');
 };
 window.onVentaProductoChange = () => {
-  const recetaId=document.getElementById('ven-receta-id')?.value;
-  if(!recetaId) return;
-  const receta=DB.recetas[recetaId];
-  if(receta) {
-    const pEl=document.getElementById('ven-precio'); if(pEl&&receta.precio>0) pEl.value=receta.precio;
-    calcVentaTotal();
-  }
+  const key=document.getElementById('ven-receta-id')?.value;
+  if(!key) { calcVentaTotal(); return; }
+  const [recetaId,presId]=key.split('|'); const r=DB.recetas[recetaId];
+  const pEl=document.getElementById('ven-precio');
+  if(r&&pEl) pEl.value=presPrecio(r,getPres(r,presId))||0;
+  calcVentaTotal();
 };
 window.submitVenta = async () => {
-  const recetaId=document.getElementById('ven-receta-id')?.value;
-  if(!recetaId){toast('Selecciona un producto',true);return;}
-  const receta=DB.recetas[recetaId];
-  const qty=Number(document.getElementById('ven-qty').value)||1;
-  const stock=getStockProducto(recetaId);
-  if(qty>stock){toast(`Stock insuficiente. Disponible: ${stock} lotes`,true);return;}
+  const key=document.getElementById('ven-receta-id')?.value;
+  if(!key){toast('Selecciona un producto',true);return;}
+  const [recetaId,presId]=key.split('|');
+  const receta=DB.recetas[recetaId], pres=getPres(receta,presId);
+  const qty=Number(document.getElementById('ven-qty').value)||0;
+  if(!(qty>0)){toast('Ingresa la cantidad de unidades',true);return;}
+  const estado=document.getElementById('ven-estado').value||'pendiente';
+  const stock=getStockProducto(key);
+  if(estado!=='cancelado'&&qty>stock+1e-6){toast(`Stock insuficiente. Disponible: ${fmtN(stock,1)} unidades`,true);return;}
   const precioUnit=Number(document.getElementById('ven-precio').value)||0;
-  const entry={id:'',recetaId,producto:receta?.name||recetaId,qty,precioUnit,total:qty*precioUnit,fecha:document.getElementById('ven-fecha').value||new Date().toISOString().split('T')[0],cliente:document.getElementById('ven-cliente').value,estado:document.getElementById('ven-estado').value||'pendiente',notas:document.getElementById('ven-notas').value,savedBy:CUR?.name||''};
+  // Costo real del producto vendido (FIFO sobre los lotes confirmados), guardado con la venta.
+  const costoUnit=costoVentaFifo(key,qty);
+  const entry={id:'',recetaId,presId:presId||'',presNombre:presLabel(receta,pres),producto:receta?.name||recetaId,unidad:'un',qty,precioUnit,total:qty*precioUnit,
+    costoUnit, costoTotal:costoUnit*qty,
+    fecha:document.getElementById('ven-fecha').value||hoyLocal(),cliente:document.getElementById('ven-cliente').value,estado,notas:document.getElementById('ven-notas').value,savedBy:CUR?.name||''};
   const newRef=await push(ref(db,'ventas'),entry);
   entry.id=newRef.key; DB.ventas[newRef.key]=entry;
+  await fbUpdate(`ventas/${newRef.key}`,{id:newRef.key});
   closeModal('modal-new-venta');
   ['ven-cliente','ven-notas','ven-total'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
   const qEl=document.getElementById('ven-qty'); if(qEl) qEl.value='1';
   const pEl=document.getElementById('ven-precio'); if(pEl) pEl.value='0';
   const rEl=document.getElementById('ven-receta-id'); if(rEl) rEl.value='';
+  const iEl=document.getElementById('ven-info'); if(iEl) iEl.style.display='none';
   renderVentas(); renderDashboard(); renderInvProductos(); toast('✓ Venta registrada');
 };
 
@@ -2356,22 +2602,22 @@ window.openModal = id => {
   }
   if(id==='modal-new-prod') {
     populateProdRecetaSelect();
-    const fd=document.getElementById('prod-fecha'); if(fd) fd.value=new Date().toISOString().split('T')[0];
+    const fd=document.getElementById('prod-fecha'); if(fd) fd.value=hoyLocal();
     const ps=document.getElementById('prod-presentacion'); if(ps) ps.innerHTML='<option value="">Selecciona una receta primero…</option>';
     const pi=document.getElementById('prod-costo-info'); if(pi) pi.style.display='none';
   }
   if(id==='modal-new-compra') {
-    const pd=document.getElementById('pur-date'); if(pd) pd.value=new Date().toISOString().split('T')[0];
+    const pd=document.getElementById('pur-date'); if(pd) pd.value=hoyLocal();
   }
   if(id==='modal-new-venta') {
-    const vd=document.getElementById('ven-fecha'); if(vd) vd.value=new Date().toISOString().split('T')[0];
+    const vd=document.getElementById('ven-fecha'); if(vd) vd.value=hoyLocal();
     const sel=document.getElementById('ven-receta-id');
     if(sel) {
       sel.innerHTML='<option value="">Seleccionar producto…</option>'+
-        Object.values(DB.recetas).map(r=>{
-          const stock=getStockProducto(r.id);
-          return `<option value="${r.id}">${escH(r.name)} · Stock: ${stock} lotes</option>`;
-        }).join('');
+        Object.values(DB.recetas).flatMap(r=>presList(r).filter(p=>presTipo(p)!=='semiprocesado').map(p=>{
+          const key=prodKey(r.id,p?.id), stock=getStockProducto(key);
+          return `<option value="${key}">${escH(r.name)} · ${escH(presLabel(r,p))} · Stock: ${fmtN(stock,1)} un</option>`;
+        })).join('');
     }
   }
 };
@@ -2402,6 +2648,8 @@ function toast(msg, isErr) {
   t._t=setTimeout(()=>{t.className='';},3000);
 }
 window.toast=toast;
+window.renderInvInsumos=renderInvInsumos;
+window.renderInvProductos=renderInvProductos;
 
 </script>
 </body>

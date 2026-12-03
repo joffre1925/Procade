@@ -910,6 +910,7 @@ body:has(.screen.show) .theme-fab{display:inline-flex;}
       </select>
     </div>
     <div class="ff"><label>Precio de Venta</label><input id="pres-precio" type="number" step="0.01" value="0"></div>
+    <div class="ff"><label>Unidades que salen por lote</label><input id="pres-unidades" type="number" step="0.1" min="0" oninput="calcPresPreview()"></div>
     <div class="ff full" id="pres-preview" style="display:none;background:rgba(212,168,75,.07);border:1px solid rgba(212,168,75,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--text-muted);"></div>
   </div>
   <div class="modal-footer">
@@ -1027,19 +1028,21 @@ function fifoCosto(entradas, skip, qty, fallback) {
 const getPres   = (r,presId) => presId ? (r?.presentaciones?.[presId]||null) : null;
 const presEnv   = (r,pres) => pres ? Number(pres.envase||0) : Number(r?.envase||0);
 const presFactor= (r,pres) => { const b=Number(r?.envase||0), e=presEnv(r,pres); return (b>0&&e>0)?e/b:1; };
-// Unidades listas por lote según lo preestablecido: "Cantidad por Lote" de la receta,
-// ajustada al tamaño de la presentación (ej. 10 un de 370g → 14.8 un de 250g).
-const unidadesPorLote = (r,pres) => (Number(r?.orden)||1)/presFactor(r,pres);
+// Unidades que salen de cada lote: lo que el usuario ingresa. En la Base es la
+// "Cantidad por Lote" de la receta; en cada presentación, su campo "Unidades por lote".
+// Si una presentación no lo tiene, se sugiere escalando la Base por tamaño.
+const unidadesSugeridas = (r,pres) => (Number(r?.orden)||1)/presFactor(r,pres);
+const unidadesPorLote = (r,pres) => (pres && Number(pres.unidadesLote)>0) ? Number(pres.unidadesLote) : unidadesSugeridas(r,pres);
 const presPrecio = (r,pres) => pres ? (Number(pres.precio)||Number(r?.precio)||0) : Number(r?.precio||0);
 const presTipo   = pres => pres?.tipo==='semiprocesado' ? 'semiprocesado' : 'terminado';
 const presLabel  = (r,pres) => pres ? `${pres.nombre} (${pres.envase}g/ml)` : `Base (${r?.envase||'?'}g/ml)`;
 const prodKey    = (recetaId,presId) => recetaId+'|'+(presId||'');
 // Costo estimado por unidad (próximo lote, FIFO) de una presentación.
 function costoPresEstimado(r,pres) {
-  const bc=calcCosts(r), f=presFactor(r,pres);
-  const ing=bc.unit*f;
+  const bc=calcCosts(r), upl=unidadesPorLote(r,pres);
+  const ing=upl>0?bc.total/upl:0;
   const env=pres?.envaseCode?getFifoCost(pres.envaseCode,1):0;
-  return { ing, env, unit:ing+env, upl:unidadesPorLote(r,pres), lote:bc.total };
+  return { ing, env, unit:ing+env, upl, lote:bc.total };
 }
 // Lista de presentaciones de una receta (Base primero).
 const presList = r => [null, ...Object.values(r?.presentaciones||{})];
@@ -1049,7 +1052,9 @@ const prodLotes = p => Number(p.actualLotes||p.lotes||0);
 // Unidades por lote guardadas en la orden; para órdenes antiguas se calcula.
 function prodUPL(p) {
   if(Number(p.unidadesPorLote)>0) return Number(p.unidadesPorLote);
-  const r=DB.recetas[p.recetaId]; const b=Number(r?.envase||0), e=Number(p.presEnvase||b);
+  const r=DB.recetas[p.recetaId], pr=getPres(r,p.presId);
+  if(pr && Number(pr.unidadesLote)>0) return Number(pr.unidadesLote);
+  const b=Number(r?.envase||0), e=Number(p.presEnvase||b);
   return (Number(r?.orden)||1)*((b>0&&e>0)?b/e:1);
 }
 const prodEsSemi = p => p.tipo==='semiprocesado';
@@ -1613,14 +1618,13 @@ function renderRecipeGrid() {
   if(!recs.length){grid.innerHTML='<div style="text-align:center;padding:48px;color:var(--text-dim)">🍳<br><br>No se encontraron recetas</div>';return;}
   grid.innerHTML=recs.map(r=>{
     const c=calcCosts(r), mg=r.precio>0?((r.precio-c.unit)/r.precio*100).toFixed(1)+'%':'—';
-    const totalPesoCard=Object.values(r.ingredients||{}).reduce((s,ri)=>s+Number(ri.qty||0),0);
-    const rendCard=(r.envase&&r.envase>0)?(totalPesoCard/r.envase).toFixed(1)+'un':'—';
+    const rendCard=1+Object.keys(r.presentaciones||{}).length;
     return `<div class="recipe-card" onclick="openRecipe('${r.id}')">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
         <div><div class="rc-name">${escH(r.name)}</div><div class="rc-meta">${r.cat} · ${Object.keys(r.ingredients||{}).length} insumos</div></div>
         <button class="icon-btn" title="Duplicar receta" onclick="event.stopPropagation();duplicateRecipe('${r.id}')" style="font-size:15px;opacity:.6">⧉</button>
       </div>
-      <div class="rc-stats"><div class="rc-stat"><div class="lbl">Costo Unit.</div><div class="val accent">${fmt(c.unit)}</div></div><div class="rc-stat"><div class="lbl">Cant. x Lote</div><div class="val">${r.orden}</div></div><div class="rc-stat"><div class="lbl">Rendimiento</div><div class="val">${rendCard}</div></div><div class="rc-stat"><div class="lbl">Margen</div><div class="val ${r.precio>c.unit?'accent':''}">${mg}</div></div></div>
+      <div class="rc-stats"><div class="rc-stat"><div class="lbl">Costo Unit.</div><div class="val accent">${fmt(c.unit)}</div></div><div class="rc-stat"><div class="lbl">Cant. x Lote</div><div class="val">${r.orden}</div></div><div class="rc-stat"><div class="lbl">Presentaciones</div><div class="val">${rendCard}</div></div><div class="rc-stat"><div class="lbl">Margen</div><div class="val ${r.precio>c.unit?'accent':''}">${mg}</div></div></div>
     </div>`;
   }).join('');
 }
@@ -1673,10 +1677,9 @@ window.onDetailPresChange = () => {
   sub('cb-unit-sub', real!=null?`Real último lote: ${fmt(real)}`:'Estimado (aún sin producir)');
   sub('cb-total-sub', est.env>0?`ingredientes ${fmt(est.lote)} + envases ${fmt(est.env*est.upl)}`:'');
   sub('cb-margin-sub', precioRef>0?`${real!=null?'con costo real':'con costo estimado'} · precio ${fmt(precioRef)}`:'Sin precio de venta');
-  const totalPeso=Object.values(r.ingredients||{}).reduce((s,ri)=>s+Number(ri.qty||0),0);
   const env=presEnv(r,pres);
   sub('cb-yield', `${fmtN(est.upl,2)} un × ${env}g`);
-  sub('cb-yield-sub', env>0&&totalPeso>0?`por peso de fórmula: ${fmtN(totalPeso/env,2)} un`:'');
+  sub('cb-yield-sub', pres?(Number(pres.unidadesLote)>0?'ingresado en la presentación':'sugerido (ingrésalo en la presentación)'):'Cantidad por Lote de la receta');
   const tag=document.getElementById('det-pres-tipo-tag');
   if(tag){
     const tipo=presTipo(pres);
@@ -1722,7 +1725,7 @@ function renderRecipeDetail() {
         ${est.env>0?`<div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace">ing. ${fmt(est.ing)} + env. ${fmt(est.env)}</div>`:''}
         ${real!=null?`<div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace">real ${fmt(real)}</div>`:''}
       </div>
-      <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace" title="Unidades listas por lote">${fmtN(est.upl,2)} un/lote</div>
+      <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;display:flex;align-items:center;gap:4px" title="Unidades que salen por lote">${ro?fmtN(est.upl,2):`<input class="editable mono" type="number" step="0.1" min="0" style="width:64px" value="${Number(p.unidadesLote)>0?p.unidadesLote:''}" placeholder="${fmtN(est.upl,1)}" onchange="updatePresField('${p.id}','unidadesLote',Number(this.value)||0)">`} un/lote</div>
       ${p.precio>0?`<div class="mono" style="font-size:11px;color:var(--green)">${fmt(p.precio)} venta</div>`:''}
       ${ro?'':`<button class="icon-btn danger" onclick="deletePresentacion('${p.id}')" title="Eliminar presentación">🗑</button>`}
     </div>`;
@@ -1810,7 +1813,10 @@ window.calcPresPreview = () => {
   if(envase<=0){el.style.display='none';return;}
   const factor=r.envase?envase/r.envase:1;
   const bc=calcCosts(r);
-  const cuBase=bc.unit*factor;
+  const uIn=Number(document.getElementById('pres-unidades')?.value)||0;
+  const uEl=document.getElementById('pres-unidades'); if(uEl) uEl.placeholder=`sugerido: ${fmtN((Number(r.orden)||1)/factor,1)}`;
+  const upl=uIn>0?uIn:(Number(r.orden)||1)/factor;
+  const cuBase=bc.total/upl;
   const envaseCost=envaseCode?getFifoCost(envaseCode,1):0;
   const cuTotal=cuBase+envaseCost;
   const ing=DB.insumos[envaseCode];
@@ -1818,7 +1824,7 @@ window.calcPresPreview = () => {
   el.innerHTML=`Factor vs. base (${r.envase}g): <strong>×${factor.toFixed(3)}</strong> → Ingredientes: <strong class="accent">${fmt(cuBase)}</strong>`
     +(envaseCode&&ing?` + Envase <em>${escH(ing.name)}</em>: <strong class="accent">${fmt(envaseCost)}</strong>`:'')
     +` = <strong class="accent">${fmt(cuTotal)}/un</strong>`
-    +`<br>Unidades listas por lote (preestablecido): <strong>${fmtN((Number(r.orden)||1)/factor,2)} un</strong> de ${envase}g/ml`;
+    +`<br>Unidades por lote: <strong>${fmtN(upl,2)} un</strong> de ${envase}g/ml${uIn>0?'':' (sugerido; ingresa el valor real)'}`;
 };
 window.addPresentacion = async () => {
   if(!CUR_RECIPE_ID){toast('Abre una receta primero',true);return;}
@@ -1830,12 +1836,13 @@ window.addPresentacion = async () => {
   const tipo=(document.getElementById('pres-tipo')||{}).value||'terminado';
   if(!nombre||envase<=0){toast('Ingresa nombre y tamaño',true);return;}
   const pid='P_'+Date.now();
-  const pdata={id:pid,nombre,envase,precio,envaseCode,envaseName,tipo};
+  const unidadesLote=Number(document.getElementById('pres-unidades')?.value)||0;
+  const pdata={id:pid,nombre,envase,precio,envaseCode,envaseName,tipo,unidadesLote};
   await fbSet(`recetas/${CUR_RECIPE_ID}/presentaciones/${pid}`,pdata);
   if(!DB.recetas[CUR_RECIPE_ID].presentaciones) DB.recetas[CUR_RECIPE_ID].presentaciones={};
   DB.recetas[CUR_RECIPE_ID].presentaciones[pid]=pdata;
   closeModal('modal-add-presentacion');
-  ['pres-nombre','pres-envase'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['pres-nombre','pres-envase','pres-unidades'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('pres-precio').value='0';
   const ec=document.getElementById('pres-envase-code');if(ec)ec.value='';
   const pv=document.getElementById('pres-preview');if(pv)pv.style.display='none';
@@ -1895,6 +1902,12 @@ window.duplicateRecipe = async id => {
   toast('✓ Receta duplicada — renómbrala y ajusta lo necesario');
 };
 window.duplicateCurrentRecipe = async () => { if(CUR_RECIPE_ID) duplicateRecipe(CUR_RECIPE_ID); };
+window.updatePresField = async (pid,field,val) => {
+  if(!CUR_RECIPE_ID) return;
+  await fbUpdate(`recetas/${CUR_RECIPE_ID}/presentaciones/${pid}`,{[field]:val});
+  const pr=DB.recetas[CUR_RECIPE_ID]?.presentaciones?.[pid]; if(pr) pr[field]=val;
+  renderRecipeDetail(); renderDashboard(); renderPricing();
+};
 window.updatePresPrecio = async (rid,pid,val) => {
   await fbUpdate(`recetas/${rid}/presentaciones/${pid}`,{precio:val});
   if(DB.recetas[rid]?.presentaciones?.[pid]) DB.recetas[rid].presentaciones[pid].precio=val;

@@ -7,6 +7,14 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>PROCADE · ERP Alimentos</title>
+<script>
+/* Modo día / noche — se recuerda por navegador. Por defecto: día. */
+(function(){
+  var t='light';
+  try{ if(localStorage.getItem('procade-theme')==='dark') t='dark'; }catch(e){}
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <script>
@@ -35,7 +43,11 @@ const ADMIN_EMAIL = "joffreadumf@gmail.com";
 </script>
 
 <style>
-:root{--bg:#0f0e0b;--surface:#1a1815;--surface2:#242220;--surface3:#2e2c29;--border:#3a3835;--accent:#d4a84b;--accent2:#b87333;--accent-light:#f0c97a;--text:#f0ece4;--text-muted:#9a9590;--text-dim:#5a5752;--green:#6ab187;--red:#c0534a;--blue:#5b8fc7;--radius:8px;--radius-lg:16px;}
+:root{--radius:8px;--radius-lg:16px;}
+/* ── TEMA NOCHE ── */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f0e0b;--surface:#1a1815;--surface2:#242220;--surface3:#2e2c29;--border:#3a3835;--accent:#d4a84b;--accent2:#b87333;--accent-light:#f0c97a;--on-accent:#0f0e0b;--text:#f0ece4;--text-muted:#a8a39d;--text-dim:#7d7973;--green:#6ab187;--red:#d9675d;--blue:#6f9fd4;--yellow:#e0c060;--pink:#e07a72;--purple:#b888d4;--overlay:rgba(0,0,0,.75);--shadow:rgba(0,0,0,.5);}
+/* ── TEMA DÍA ── */
+:root,:root[data-theme="light"]{color-scheme:light;--bg:#f5f2ec;--surface:#ffffff;--surface2:#f1ece4;--surface3:#e5ddd2;--border:#d3cabd;--accent:#8a5c0c;--accent2:#a65d1f;--accent-light:#a8721a;--on-accent:#ffffff;--text:#1f1b16;--text-muted:#4f4840;--text-dim:#6e655b;--green:#256b40;--red:#b0342a;--blue:#28599a;--yellow:#7d5f00;--pink:#b0342a;--purple:#6f4396;--overlay:rgba(40,30,20,.45);--shadow:rgba(60,45,25,.15);}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;}
@@ -54,7 +66,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .screen{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:9998;}
 .screen.show{display:flex;}
 .screen-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(212,168,75,.07),transparent 65%);pointer-events:none;}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:44px 50px;display:flex;flex-direction:column;align-items:center;gap:20px;width:440px;max-width:94vw;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.5);position:relative;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:44px 50px;display:flex;flex-direction:column;align-items:center;gap:20px;width:440px;max-width:94vw;text-align:center;box-shadow:0 32px 80px var(--shadow);position:relative;}
 .card-logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--accent);letter-spacing:3px;}
 .card-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);}
 .card-sub{font-size:13px;color:var(--text-muted);line-height:1.6;max-width:300px;}
@@ -69,7 +81,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .card-form input,.card-form textarea{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:100%;transition:border-color .2s;resize:vertical;}
 .card-form input:focus,.card-form textarea:focus{border-color:var(--accent);}
 .card-btn{width:100%;padding:13px;border:none;border-radius:var(--radius-lg);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
-.cb-primary{background:var(--accent);color:#0f0e0b;}.cb-primary:hover{background:var(--accent-light);}
+.cb-primary{background:var(--accent);color:var(--on-accent);}.cb-primary:hover{background:var(--accent-light);}
 .cb-secondary{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);}.cb-secondary:hover{border-color:var(--accent);color:var(--accent);}
 .cb-google{background:#fff;color:#333;border:1px solid #ddd;font-weight:600;}.cb-google:hover{box-shadow:0 2px 8px rgba(0,0,0,.15);}
 .card-foot{font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace;letter-spacing:.5px;}
@@ -101,10 +113,10 @@ nav button.active{color:var(--accent);background:var(--surface2);border:1px soli
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 .user-pill{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:3px 10px 3px 3px;cursor:pointer;transition:all .2s;position:relative;}
 .user-pill:hover{border-color:var(--accent);}
-.pill-av{width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#0f0e0b;overflow:hidden;flex-shrink:0;}
+.pill-av{width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--on-accent);overflow:hidden;flex-shrink:0;}
 .pill-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
 .pill-name{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.user-dd{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:260px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;z-index:300;}
+.user-dd{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:260px;overflow:hidden;box-shadow:0 12px 40px var(--shadow);display:none;z-index:300;}
 .user-dd.open{display:block;}
 .dd-head{padding:14px 16px;border-bottom:1px solid var(--border);}
 .dd-name{font-family:'Playfair Display',serif;font-size:15px;}
@@ -119,7 +131,7 @@ nav button.active{color:var(--accent);background:var(--surface2);border:1px soli
 .rb-admin{background:rgba(212,168,75,.15);color:var(--accent);border:1px solid rgba(212,168,75,.25);}
 .rb-produccion{background:rgba(91,143,199,.15);color:var(--blue);border:1px solid rgba(91,143,199,.25);}
 .rb-compras{background:rgba(106,177,135,.15);color:var(--green);border:1px solid rgba(106,177,135,.25);}
-.rb-ventas{background:rgba(192,83,74,.12);color:#e07a72;border:1px solid rgba(192,83,74,.25);}
+.rb-ventas{background:rgba(192,83,74,.12);color:var(--pink);border:1px solid rgba(192,83,74,.25);}
 .rb-consulta{background:rgba(90,87,82,.2);color:var(--text-muted);border:1px solid var(--border);}
 
 /* ── ESTADO BADGES ── */
@@ -204,7 +216,7 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
 
 /* ── BUTTONS ── */
 .btn{padding:7px 16px;border-radius:var(--radius);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;transition:all .2s;border:none;display:inline-flex;align-items:center;gap:6px;}
-.btn-primary{background:var(--accent);color:#0f0e0b;}.btn-primary:hover{background:var(--accent-light);}
+.btn-primary{background:var(--accent);color:var(--on-accent);}.btn-primary:hover{background:var(--accent-light);}
 .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
 .btn-ghost{background:none;color:var(--text-muted);border:1px dashed var(--border);}.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
 .btn-danger{background:rgba(192,83,74,.15);color:var(--red);border:1px solid rgba(192,83,74,.3);}.btn-danger:hover{background:rgba(192,83,74,.25);}
@@ -218,9 +230,9 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
 .tag-protein{background:rgba(91,143,199,.15);color:var(--blue);}
 .tag-veg{background:rgba(106,177,135,.15);color:var(--green);}
 .tag-spice{background:rgba(212,168,75,.15);color:var(--accent);}
-.tag-sauce{background:rgba(192,83,74,.12);color:#e07a72;}
+.tag-sauce{background:rgba(192,83,74,.12);color:var(--pink);}
 .tag-pack{background:rgba(90,87,82,.3);color:var(--text-muted);}
-.tag-add{background:rgba(180,120,200,.12);color:#b888d4;}
+.tag-add{background:rgba(180,120,200,.12);color:var(--purple);}
 .tag-other{background:rgba(90,87,82,.2);color:var(--text-muted);}
 
 /* ── ADMIN ── */
@@ -231,7 +243,7 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
 .pending-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 1s infinite;}
 
 /* ── MODAL ── */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay{display:none;position:fixed;inset:0;background:var(--overlay);z-index:1000;align-items:center;justify-content:center;}
 .modal-overlay.open{display:flex;}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:520px;max-width:95vw;max-height:85vh;overflow-y:auto;padding:24px;}
 .modal-title{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:16px;}
@@ -253,7 +265,7 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
 
 /* ── INGREDIENT DROPDOWN ── */
 .ing-wrap{position:relative;}
-.ing-dd{display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);max-height:180px;overflow-y:auto;z-index:100;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.ing-dd{display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);max-height:180px;overflow-y:auto;z-index:100;margin-top:2px;box-shadow:0 8px 24px var(--shadow);}
 .ing-dd.open{display:block;}
 .ing-opt{padding:7px 11px;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
 .ing-opt:hover{background:var(--surface2);}
@@ -288,10 +300,18 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
 .inv-zero{background:rgba(90,87,82,.2);color:var(--text-dim);}
 
 /* ── TOAST ── */
-#toast{position:fixed;bottom:18px;right:18px;background:var(--surface);border:1px solid var(--accent);color:var(--text);padding:9px 16px;border-radius:var(--radius);font-size:12px;opacity:0;transform:translateY(7px);transition:all .3s;z-index:9999;pointer-events:none;max-width:300px;}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--surface);box-shadow:0 6px 20px var(--shadow);border:1px solid var(--accent);color:var(--text);padding:9px 16px;border-radius:var(--radius);font-size:12px;opacity:0;transform:translateY(7px);transition:all .3s;z-index:9999;pointer-events:none;max-width:300px;}
 #toast.show{opacity:1;transform:translateY(0);}
 #toast.err{border-color:var(--red);}
 
+/* ── BOTÓN DÍA / NOCHE ── */
+.theme-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:99px;height:32px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent);}
+.theme-btn .ti{font-size:14px;line-height:1;}
+.theme-fab{position:fixed;top:16px;right:16px;z-index:10000;display:none;}
+body:has(.screen.show) .theme-fab{display:inline-flex;}
+.theme-choice{display:flex;gap:8px;margin-top:6px;}
+.theme-choice .btn.active{border-color:var(--accent);color:var(--accent);}
 ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
 </style>
 </head>
@@ -369,6 +389,8 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
 <!-- ══════════════════════════════════════════════════════
      MAIN APP
      ══════════════════════════════════════════════════ -->
+<button class="theme-btn theme-fab" type="button" onclick="toggleTheme()" title="Cambiar entre modo día y modo noche" aria-label="Cambiar entre modo día y modo noche"><span class="ti theme-icon">🌙</span><span class="theme-label">Noche</span></button>
+
 <div id="app" style="display:none;">
 
 <header>
@@ -386,6 +408,7 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
     <button id="nav-admin"       onclick="switchTab('admin')" style="display:none">👥 Admin</button>
   </nav>
   <div class="header-right">
+    <button class="theme-btn" type="button" onclick="toggleTheme()" title="Cambiar entre modo día y modo noche" aria-label="Cambiar entre modo día y modo noche"><span class="ti theme-icon">🌙</span><span class="theme-label">Noche</span></button>
     <div class="rt-badge"><span id="rt-dot"></span> Tiempo real</div>
     <div class="save-ind si-idle" id="save-ind">✓ Sincronizado</div>
     <div class="user-pill" id="user-pill" onclick="toggleDD()">
@@ -636,14 +659,12 @@ td.green{color:var(--green);}td.red{color:var(--red);}td.muted{color:var(--text-
             </div>
           </div>
           <div class="sf">
-            <label>Tema de Fondo</label>
-            <input type="color" class="si" id="cfg-bg" value="#0f0e0b" style="height:40px;padding:3px;cursor:pointer;" oninput="applyColor('--bg',this.value)">
-            <div class="sw-row">
-              <div class="sw" style="background:#0f0e0b" onclick="setTheme('#0f0e0b','#1a1815','#242220','#2e2c29','#3a3835','#f0ece4','#9a9590','#5a5752')"></div>
-              <div class="sw" style="background:#0d1117" onclick="setTheme('#0d1117','#161b22','#21262d','#30363d','#3d444d','#e6edf3','#8d96a0','#484f58')"></div>
-              <div class="sw" style="background:#1e1e2e" onclick="setTheme('#1e1e2e','#24273a','#2a2d3e','#313244','#45475a','#cdd6f4','#bac2de','#585b70')"></div>
-              <div class="sw" style="background:#f8f5f0;border:1px solid #ddd" onclick="setTheme('#f8f5f0','#fff','#f2ede7','#e8e2db','#d4cfc8','#2a2521','#6b635c','#aba49d')"></div>
+            <label>Modo de Pantalla</label>
+            <div class="theme-choice">
+              <button type="button" class="btn btn-secondary" id="cfg-theme-light" onclick="setThemeMode('light')">☀️ Día</button>
+              <button type="button" class="btn btn-secondary" id="cfg-theme-dark" onclick="setThemeMode('dark')">🌙 Noche</button>
             </div>
+            <div class="form-hint" style="margin-top:6px;">Se guarda en este navegador. También puedes cambiarlo con el botón de la barra superior.</div>
           </div>
         </div>
       </div>
@@ -1236,31 +1257,45 @@ function applyConfig() {
   document.getElementById('hdr-brand').textContent=brand;
   document.getElementById('hdr-sub').textContent=' '+sub;
   document.title=brand+' · ERP Alimentos';
-  ['--accent','--green','--bg','--surface','--surface2','--surface3','--border','--text','--text-muted','--text-dim']
-    .forEach(v=>{ if(c['color'+v]) document.documentElement.style.setProperty(v,c['color'+v]); });
+  // Los colores de fondo/texto los controla el modo día/noche. Solo se aplica un acento personalizado.
+  const acc=c['color--accent'];
+  if(acc && acc.toLowerCase()!=='#d4a84b') document.documentElement.style.setProperty('--accent',acc);
+  else document.documentElement.style.removeProperty('--accent');
 }
 function applyColor(v,val){ DB.config['color'+v]=val; document.documentElement.style.setProperty(v,val); }
 window.applyColor=applyColor;
 window.setColor=(id,v,val)=>{ const el=document.getElementById(id); if(el)el.value=val; applyColor(v,val); };
-window.setTheme=(bg,s,s2,s3,b,t,m,d)=>{
-  const map={'--bg':bg,'--surface':s,'--surface2':s2,'--surface3':s3,'--border':b,'--text':t,'--text-muted':m,'--text-dim':d};
-  Object.entries(map).forEach(([k,v])=>applyColor(k,v));
-  const el=document.getElementById('cfg-bg'); if(el)el.value=bg;
+// ── MODO DÍA / NOCHE ──
+function getThemeMode(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+function updateThemeUI(){
+  const dark=getThemeMode()==='dark';
+  // El botón muestra el modo al que se cambiará
+  document.querySelectorAll('.theme-icon').forEach(el=>el.textContent=dark?'☀️':'🌙');
+  document.querySelectorAll('.theme-label').forEach(el=>el.textContent=dark?'Día':'Noche');
+  const l=document.getElementById('cfg-theme-light'), d=document.getElementById('cfg-theme-dark');
+  if(l) l.classList.toggle('active',!dark); if(d) d.classList.toggle('active',dark);
+}
+window.setThemeMode=mode=>{
+  mode=mode==='dark'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',mode);
+  try{ localStorage.setItem('procade-theme',mode); }catch(e){}
+  updateThemeUI();
 };
+window.toggleTheme=()=>setThemeMode(getThemeMode()==='dark'?'light':'dark');
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',updateThemeUI); else updateThemeUI();
 window.saveSettings=async()=>{
   const c=DB.config;
   c['brand']=document.getElementById('cfg-brand').value||'PROCADE';
   c['sub']=document.getElementById('cfg-sub').value||'· ERP Alimentos';
   c['currency']=document.getElementById('cfg-currency').value||'S/';
   const acc=document.getElementById('cfg-accent'); if(acc) c['color--accent']=acc.value;
-  const bg=document.getElementById('cfg-bg');     if(bg)  c['color--bg']=bg.value;
   await fbSet('config',c); toast('✓ Configuración guardada');
 };
 function populateSettingsInputs(){
   const c=DB.config,g=(id,k,def)=>{const el=document.getElementById(id);if(el)el.value=c[k]||def;};
   g('cfg-brand','brand','PROCADE'); g('cfg-sub','sub','· ERP Alimentos'); g('cfg-currency','currency','S/');
   const ca=document.getElementById('cfg-accent'); if(ca) ca.value=c['color--accent']||'#d4a84b';
-  const cb=document.getElementById('cfg-bg');     if(cb) cb.value=c['color--bg']||'#0f0e0b';
+  updateThemeUI();
 }
 
 // ════════════════════════════════════════════════════════
